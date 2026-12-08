@@ -15,14 +15,14 @@ from openpyxl import Workbook, load_workbook
 from core.models import AuditEvent
 from .product_images import IMAGE_MIME_TYPES, UnsupportedProductImage, primary_product_image, validate_uploaded_product_image
 from .models import (
-    BusinessContact, Customer, CustomerAddress, CustomerCategory, CustomerMarket, LabelTemplate, PriceList, PriceListItem, Product,
+    BusinessContact, Customer, CustomerAddress, CustomerCategory, CustomerMarket, ExternalProductIdentifier, LabelTemplate, PriceList, PriceListItem, Product,
     ProductAlias, ProductCategory, ProductImageMatchBatch, ProductImageMatchItem, Supplier,
     TaxRate, UnitOfMeasure,
 )
 from .serializers import (
     BusinessContactSerializer, CustomerAddressSerializer, CustomerCategorySerializer, CustomerCompletePayloadSerializer,
     CustomerMarketSerializer, CustomerSerializer, PriceListItemSerializer, PriceListSerializer,
-    LabelTemplateSerializer, ProductAliasSerializer, ProductCategorySerializer,
+    ExternalProductIdentifierSerializer, LabelTemplateSerializer, ProductAliasSerializer, ProductCategorySerializer,
     ProductImageMatchBatchSerializer, ProductImageMatchItemSerializer, ProductSerializer, SupplierSerializer, TaxRateSerializer,
     UnitOfMeasureSerializer,
 )
@@ -37,6 +37,12 @@ class ProductAliasViewSet(SearchViewSet):
     queryset = ProductAlias.objects.select_related("product")
     serializer_class = ProductAliasSerializer
     search_fields = ["value", "product__sku", "product__name_zh"]
+
+
+class ExternalProductIdentifierViewSet(SearchViewSet):
+    queryset = ExternalProductIdentifier.objects.select_related("product", "supplier")
+    serializer_class = ExternalProductIdentifierSerializer
+    search_fields = ["value", "product__sku", "supplier__code"]
 
 
 class LabelTemplateViewSet(SearchViewSet):
