@@ -236,6 +236,19 @@ textarea {
   grid-template-columns: 244px 1fr;
   min-height: 100vh;
 }
+.demo-mode-banner {
+  padding: 8px 18px;
+  background: #fff3cd;
+  color: #664d03;
+  border-bottom: 1px solid #ffecb5;
+  font-size: 13px;
+  font-weight: 700;
+}
+.login .demo-mode-banner {
+  position: fixed;
+  inset: 0 0 auto;
+  text-align: center;
+}
 aside {
   background: #111827;
   color: #d8deeb;

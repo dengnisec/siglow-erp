@@ -344,6 +344,11 @@ function Login({ onDone }: { onDone: (token: string) => void }) {
   }
   return (
     <main className="login">
+      {import.meta.env.MODE === "demo" && (
+        <div className="demo-mode-banner" role="status">
+          TEST / NON-PRODUCTION · 本地隔离演示数据 · 外部业务连接器已关闭
+        </div>
+      )}
       <div className="login-card">
         <div className="brand-mark">S</div>
         <h1>SIGLOW ERP</h1>
@@ -817,6 +822,11 @@ export default function App() {
           </button>
         </aside>
         <main>
+          {import.meta.env.MODE === "demo" && (
+            <div className="demo-mode-banner" role="status">
+              TEST / NON-PRODUCTION · 本地隔离演示数据 · 外部业务连接器已关闭
+            </div>
+          )}
           <header className="app-topbar">
             <div data-native-i18n>
               <span className="crumb">
