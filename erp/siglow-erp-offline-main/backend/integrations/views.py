@@ -13,7 +13,7 @@ from rest_framework.response import Response
 
 from config.offline_policy import OFFLINE_NETWORK_MESSAGE, offline_mode_enabled
 from core.models import AuditEvent
-from accounts.permissions import ADMIN, WAREHOUSE
+from accounts.permissions import ADMIN, PURCHASING, WAREHOUSE
 from .jobs import prepare_outbound_job
 from .mailbox_connector import (
     MailboxConnectorError, check_mailbox_connection, send_outbound_email, sync_mailbox,
@@ -69,6 +69,11 @@ class WmsOfflineUploadSerializer(serializers.Serializer):
         return items
 
 
+class PIExternalIdentifierSerializer(serializers.Serializer):
+    kind = serializers.ChoiceField(choices=["legacy_sku", "legacy_ean", "supplier_sku"])
+    value = serializers.CharField(max_length=120, allow_blank=False, trim_whitespace=True)
+
+
 class PIWorkbenchSyncSerializer(serializers.Serializer):
     entity = serializers.ChoiceField(choices=PIWorkbenchRecord.Entity.choices)
     sourceId = serializers.CharField(max_length=120)
@@ -81,6 +86,7 @@ class PIWorkbenchSyncSerializer(serializers.Serializer):
     matchedPiLineIds = serializers.ListField(
         child=serializers.CharField(max_length=120), required=False, allow_empty=True
     )
+    externalIdentifiers = PIExternalIdentifierSerializer(many=True, required=False, allow_empty=True)
     data = serializers.DictField()
 
 
@@ -98,11 +104,21 @@ class WmsEdgeSyncPermission(BasePermission):
         )
 
 
+class PISyncPermission(BasePermission):
+    def has_permission(self, request, view):
+        user = request.user
+        return bool(
+            user and user.is_authenticated and (
+                user.is_superuser or user.groups.filter(name__in=[ADMIN, PURCHASING]).exists()
+            )
+        )
+
+
 @api_view(["POST"])
-@permission_classes([WmsEdgeSyncPermission])
+@permission_classes([PISyncPermission])
 def ingest_pi_workbench_records(request):
     """Upsert PI workbench snapshots using explicit ERP IDs only."""
-    from catalog.models import Product, Supplier
+    from catalog.models import ExternalProductIdentifier, Product, Supplier
     from purchasing.models import InboundShipment, InboundShipmentLine, PurchaseOrderLine
 
     serializer = PISyncBatchSerializer(data=request.data)
@@ -115,6 +131,35 @@ def ingest_pi_workbench_records(request):
             source_id = item["sourceId"].strip()
             if not source_id:
                 raise serializers.ValidationError({"sourceId": "来源 ID 不能为空。"})
+            identifier_fields = {
+                PIWorkbenchRecord.Entity.PRODUCT: [("sku", "legacy_sku"), ("supplierProductNo", "supplier_sku")],
+                PIWorkbenchRecord.Entity.DEMAND: [("sku", "legacy_sku"), ("supplierProductNo", "supplier_sku")],
+                PIWorkbenchRecord.Entity.PI_LINE: [("sku", "legacy_sku"), ("supplierProductNo", "supplier_sku")],
+                PIWorkbenchRecord.Entity.SEA_LINE: [("artNo", "legacy_sku"), ("barcode", "legacy_ean")],
+            }.get(entity, [])
+            source_identifiers = list({
+                (kind, str(item["data"].get(field, "")).strip())
+                for field, kind in identifier_fields
+                if item["data"].get(field) not in (None, "")
+            })
+            product_code = str(item["data"].get("productCode", "")).strip()
+            if entity in {PIWorkbenchRecord.Entity.PRODUCT, PIWorkbenchRecord.Entity.DEMAND,
+                          PIWorkbenchRecord.Entity.PI_LINE} and product_code:
+                declared = item.get("externalIdentifiers", [])
+                product_code_kinds = {
+                    entry["kind"] for entry in declared
+                    if entry["value"].strip() == product_code and entry["kind"] in {"legacy_sku", "legacy_ean"}
+                }
+                if len(product_code_kinds) != 1:
+                    raise serializers.ValidationError({source_id: "productCode 必须明确声明为 legacy_sku 或 legacy_ean。"})
+                source_identifiers.append((next(iter(product_code_kinds)), product_code))
+            if item.get("externalIdentifiers") is not None:
+                declared_identifiers = sorted(
+                    (entry["kind"], entry["value"].strip()) for entry in item["externalIdentifiers"]
+                )
+                source_identity_set = sorted(set(source_identifiers))
+                if declared_identifiers != source_identity_set:
+                    raise serializers.ValidationError({source_id: "externalIdentifiers 必须与 PI 来源记录中的 SKU/EAN 字段完全一致。"})
             allowed_fields = {
                 PIWorkbenchRecord.Entity.PI_LINE: {"parentId", "erpProductId", "erpPurchaseOrderLineId"},
                 PIWorkbenchRecord.Entity.SEA_LINE: {
@@ -122,8 +167,8 @@ def ingest_pi_workbench_records(request):
                 },
                 PIWorkbenchRecord.Entity.PI: {"erpSupplierId"},
                 PIWorkbenchRecord.Entity.SEA_SHIPMENT: {"erpInboundShipmentId"},
-                PIWorkbenchRecord.Entity.DEMAND: {"erpProductId"},
-                PIWorkbenchRecord.Entity.PRODUCT: {"erpProductId"},
+                PIWorkbenchRecord.Entity.DEMAND: {"erpProductId", "erpSupplierId"},
+                PIWorkbenchRecord.Entity.PRODUCT: {"erpProductId", "erpSupplierId"},
             }[entity]
             unexpected = {
                 field for field in (
@@ -142,6 +187,9 @@ def ingest_pi_workbench_records(request):
                 "erpInboundShipmentId": item.get("erpInboundShipmentId"),
                 "erpInboundShipmentLineId": item.get("erpInboundShipmentLineId"),
                 "matchedPiLineIds": item.get("matchedPiLineIds", []),
+                "externalIdentifiers": [
+                    {"kind": kind, "value": value} for kind, value in sorted(set(source_identifiers))
+                ],
             }
             payload_hash = hashlib.sha256(
                 json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
@@ -179,6 +227,32 @@ def ingest_pi_workbench_records(request):
             if entity == PIWorkbenchRecord.Entity.PI and supplier is None:
                 raise serializers.ValidationError({source_id: "PI 单必须提供已确认的 erpSupplierId。"})
 
+            if product:
+                identifiers = payload["externalIdentifiers"]
+                if not identifiers:
+                    raise serializers.ValidationError({source_id: "商品关联必须提供至少一个已登记的外部 SKU/EAN 标识。"})
+                effective_supplier = supplier or (parent.supplier if parent else None)
+                seen_identifiers = set()
+                for identifier in identifiers:
+                    kind = identifier.get("kind")
+                    value = str(identifier.get("value", "")).strip()
+                    identity = (kind, value)
+                    if not value or identity in seen_identifiers:
+                        raise serializers.ValidationError({source_id: "外部商品标识为空或在来源记录中重复。"})
+                    seen_identifiers.add(identity)
+                    if kind == ExternalProductIdentifier.Kind.SUPPLIER_SKU:
+                        if effective_supplier is None:
+                            raise serializers.ValidationError({source_id: "供应商 SKU 必须同时提供明确的 ERP Supplier ID。"})
+                        mapping = ExternalProductIdentifier.objects.filter(
+                            kind=kind, value=value, supplier=effective_supplier, product=product
+                        )
+                    else:
+                        mapping = ExternalProductIdentifier.objects.filter(
+                            kind=kind, value=value, supplier__isnull=True, product=product
+                        )
+                    if not mapping.exists():
+                        raise serializers.ValidationError({source_id: f"外部标识 {kind}:{value} 未精确映射到指定 ERP 商品/供应商。"})
+
             po_line = PurchaseOrderLine.objects.filter(pk=item.get("erpPurchaseOrderLineId")).first() if item.get("erpPurchaseOrderLineId") else None
             if item.get("erpPurchaseOrderLineId") and po_line is None:
                 raise serializers.ValidationError({source_id: "erpPurchaseOrderLineId 不存在。"})
@@ -194,8 +268,25 @@ def ingest_pi_workbench_records(request):
                 raise serializers.ValidationError({source_id: "erpInboundShipmentLineId 不存在。"})
             if inbound_line and (product and inbound_line.product_id != product.pk or inbound and inbound_line.shipment_id != inbound.pk):
                 raise serializers.ValidationError({source_id: "海运明细、商品或 ERP 收货明细关联不一致。"})
-            if inbound_line and parent and parent.inbound_shipment_id and inbound_line.shipment_id != parent.inbound_shipment_id:
-                raise serializers.ValidationError({source_id: "海运明细与父海运柜的 ERP 收货 ID 不一致。"})
+            if inbound_line and parent and parent.inbound_shipment_id != inbound_line.shipment_id:
+                raise serializers.ValidationError({source_id: "海运明细与父海运柜必须关联同一张 ERP 收货单。"})
+
+            if entity == PIWorkbenchRecord.Entity.SEA_SHIPMENT:
+                existing_shipment = PIWorkbenchRecord.objects.filter(
+                    entity=entity, source_id=source_id
+                ).first()
+                if existing_shipment and existing_shipment.inbound_shipment_id != (inbound.pk if inbound else None):
+                    linked_lines = PIWorkbenchRecord.objects.filter(
+                        entity=PIWorkbenchRecord.Entity.SEA_LINE,
+                        parent=existing_shipment,
+                        inbound_shipment_line__isnull=False,
+                    )
+                    has_mismatched_lines = (
+                        linked_lines.exists() if inbound is None else
+                        linked_lines.exclude(inbound_shipment_line__shipment_id=inbound.pk).exists()
+                    )
+                    if has_mismatched_lines:
+                        raise serializers.ValidationError({source_id: "柜头已关联收货明细；请先同步调整这些明细，再更改 ERP 收货单关联。"})
 
             record, created = PIWorkbenchRecord.objects.get_or_create(
                 entity=entity, source_id=source_id,

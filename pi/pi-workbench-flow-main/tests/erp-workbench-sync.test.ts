@@ -4,11 +4,12 @@ import { buildPIWorkbenchERPRecords, syncPIWorkbenchToERP } from '../src/service
 
 const emptyMappings = {
   productIds: { demand1: 11, line1: 11, seaLine1: 11 },
-  supplierIds: { pi1: 21 },
+  supplierIds: { pi1: 21, product1: 21, demand1: 21 },
   purchaseOrderLineIds: { line1: 31 },
   inboundShipmentIds: { sea1: 41 },
   inboundShipmentLineIds: { seaLine1: 51 },
   erpProductIds: { product1: 11 },
+  productCodeKinds: { product1: 'legacy_ean', demand1: 'legacy_ean', line1: 'legacy_ean' },
 }
 
 test('builds PI records using explicit ERP IDs and stable source relationships', () => {
@@ -25,6 +26,11 @@ test('builds PI records using explicit ERP IDs and stable source relationships',
   assert.equal(records[3]?.parentId, 'pi1')
   assert.equal(records[3]?.erpProductId, 11)
   assert.equal(records[3]?.erpPurchaseOrderLineId, 31)
+  assert.deepEqual(records[3]?.externalIdentifiers, [
+    { kind: 'legacy_sku', value: 'OLD' },
+    { kind: 'legacy_ean', value: 'P' },
+    { kind: 'supplier_sku', value: 'S' },
+  ])
   assert.equal(records[5]?.erpInboundShipmentLineId, 51)
   assert.deepEqual(records[5]?.matchedPiLineIds, ['line1'])
 })
@@ -34,8 +40,25 @@ test('refuses records without an explicit ERP product mapping', () => {
     products: [],
     demands: [{ id: 'unmapped', demandNo: 'D', sku: 'SKU', productCode: 'P', supplierProductNo: '', productName: 'Name', requiredQty: 1, currency: 'EUR', priceTolerancePercent: 0, status: 'open' }],
     piHeaders: [], piLines: [], seaShipments: [], seaLines: [],
-    mappings: { ...emptyMappings, productIds: {}, erpProductIds: {} },
+    mappings: { ...emptyMappings, productIds: {}, erpProductIds: {}, productCodeKinds: { unmapped: 'legacy_ean' } },
   }), /Missing explicit ERP product ID mapping/)
+})
+
+test('requires a supplier mapping when source supplier SKU is present', () => {
+  assert.throws(() => buildPIWorkbenchERPRecords({
+    products: [],
+    demands: [{ id: 'demand1', demandNo: 'D', sku: 'SKU', productCode: 'EAN', supplierProductNo: 'SUP-1', productName: 'Name', requiredQty: 1, currency: 'EUR', priceTolerancePercent: 0, status: 'open' }],
+    piHeaders: [], piLines: [], seaShipments: [], seaLines: [],
+    mappings: { ...emptyMappings, supplierIds: {} },
+  }), /Missing explicit ERP supplier ID mapping/)
+})
+
+test('requires explicit productCode classification instead of assuming it is an EAN', () => {
+  assert.throws(() => buildPIWorkbenchERPRecords({
+    products: [{ id: 'product1', sku: 'SKU', productCode: 'CODE', supplierProductNo: '', productName: 'Name' }],
+    demands: [], piHeaders: [], piLines: [], seaShipments: [], seaLines: [],
+    mappings: { ...emptyMappings, productCodeKinds: {} },
+  }), /Missing explicit legacy_sku or legacy_ean classification/)
 })
 
 test('posts through authenticated ERP API and returns the ERP receipt', async () => {

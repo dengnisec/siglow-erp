@@ -14,6 +14,7 @@ export interface PIWorkbenchERPMappings {
   inboundShipmentIds: Record<string, number>
   inboundShipmentLineIds: Record<string, number>
   erpProductIds: Record<string, number>
+  productCodeKinds: Record<string, 'legacy_sku' | 'legacy_ean'>
 }
 
 export interface PIWorkbenchERPRecord {
@@ -26,7 +27,33 @@ export interface PIWorkbenchERPRecord {
   erpInboundShipmentId?: number
   erpInboundShipmentLineId?: number
   matchedPiLineIds?: string[]
+  externalIdentifiers?: Array<{ kind: 'legacy_sku' | 'legacy_ean' | 'supplier_sku'; value: string }>
   data: Record<string, unknown>
+}
+
+function productIdentifiers(source: {
+  id: string
+  sku?: string
+  productCode?: string
+  supplierProductNo?: string
+}, mappings: PIWorkbenchERPMappings): PIWorkbenchERPRecord['externalIdentifiers'] {
+  const productCode = source.productCode?.trim()
+  const productCodeKind = productCode ? mappings.productCodeKinds[source.id] : undefined
+  if (productCode && productCodeKind !== 'legacy_sku' && productCodeKind !== 'legacy_ean') {
+    throw new Error(`Missing explicit legacy_sku or legacy_ean classification for productCode on source ID ${source.id}`)
+  }
+  return [
+    ...(source.sku?.trim() ? [{ kind: 'legacy_sku' as const, value: source.sku.trim() }] : []),
+    ...(productCode && productCodeKind ? [{ kind: productCodeKind, value: productCode }] : []),
+    ...(source.supplierProductNo?.trim() ? [{ kind: 'supplier_sku' as const, value: source.supplierProductNo.trim() }] : []),
+  ]
+}
+
+function seaLineIdentifiers(source: SeaShipmentLine): PIWorkbenchERPRecord['externalIdentifiers'] {
+  return [
+    ...(source.artNo?.trim() ? [{ kind: 'legacy_sku' as const, value: source.artNo.trim() }] : []),
+    ...(source.barcode?.trim() ? [{ kind: 'legacy_ean' as const, value: source.barcode.trim() }] : []),
+  ]
 }
 
 export function buildPIWorkbenchERPRecords(input: {
@@ -56,18 +83,34 @@ export function buildPIWorkbenchERPRecords(input: {
   }
 
   return [
-    ...input.products.map((product) => ({
-      entity: 'product' as const,
-      sourceId: product.id,
-      erpProductId: requiredId(mappings.erpProductIds, product.id, 'product ID'),
-      data: { ...product },
-    })),
-    ...input.demands.map((demand) => ({
-      entity: 'demand' as const,
-      sourceId: demand.id,
-      erpProductId: requiredId(mappings.productIds, demand.id, 'product ID'),
-      data: { ...demand },
-    })),
+    ...input.products.map((product) => {
+      const externalIdentifiers = productIdentifiers(product, mappings)
+      const supplierId = externalIdentifiers?.some(({ kind }) => kind === 'supplier_sku')
+        ? requiredId(mappings.supplierIds, product.id, 'supplier ID')
+        : undefined
+      return {
+        entity: 'product' as const,
+        sourceId: product.id,
+        erpProductId: requiredId(mappings.erpProductIds, product.id, 'product ID'),
+        ...(supplierId ? { erpSupplierId: supplierId } : {}),
+        externalIdentifiers,
+        data: { ...product },
+      }
+    }),
+    ...input.demands.map((demand) => {
+      const externalIdentifiers = productIdentifiers(demand, mappings)
+      const supplierId = externalIdentifiers?.some(({ kind }) => kind === 'supplier_sku')
+        ? requiredId(mappings.supplierIds, demand.id, 'supplier ID')
+        : undefined
+      return {
+        entity: 'demand' as const,
+        sourceId: demand.id,
+        erpProductId: requiredId(mappings.productIds, demand.id, 'product ID'),
+        ...(supplierId ? { erpSupplierId: supplierId } : {}),
+        externalIdentifiers,
+        data: { ...demand },
+      }
+    }),
     ...input.piHeaders.map((pi) => ({
       entity: 'pi' as const,
       sourceId: pi.id,
@@ -82,6 +125,7 @@ export function buildPIWorkbenchERPRecords(input: {
       ...(optionalId(mappings.purchaseOrderLineIds, line.id, 'purchase order line ID')
         ? { erpPurchaseOrderLineId: optionalId(mappings.purchaseOrderLineIds, line.id, 'purchase order line ID')! }
         : {}),
+      externalIdentifiers: productIdentifiers(line, mappings),
       data: { ...line },
     })),
     ...input.seaShipments.map((shipment) => ({
@@ -101,6 +145,7 @@ export function buildPIWorkbenchERPRecords(input: {
         ? { erpInboundShipmentLineId: optionalId(mappings.inboundShipmentLineIds, line.id, 'inbound shipment line ID')! }
         : {}),
       matchedPiLineIds: [...line.matchedPiLineIds],
+      externalIdentifiers: seaLineIdentifiers(line),
       data: { ...line },
     })),
   ]

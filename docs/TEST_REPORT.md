@@ -2,14 +2,31 @@
 
 日期：2026-12-08
 
+## PR #1 阻塞修复复测
+
+| 测试名称 | 测试命令 | 实际结果 | 通过 | 失败 | 跳过 |
+|---|---|---|---:|---:|---:|
+| ERP 全量套件（含 PR #1 新增测试） | `.\.venv\Scripts\python.exe manage.py test --verbosity 1`（ERP backend） | 通过；SQLite 临时数据库 | 364 | 0 | 1 |
+| PI/ERP 同步专项（含权限、外部标识、事务、关联审计） | `.\.venv\Scripts\python.exe manage.py test integrations.test_pi_workbench_sync --verbosity 1`（ERP backend） | 通过；并发用例因 SQLite 环境条件跳过 | 21 | 0 | 1 |
+| PI 同步器单元测试 | `node --experimental-strip-types --test tests/erp-workbench-sync.test.ts`（PI 项目） | 修正 fixture 后通过 | 5 | 0 | 0 |
+| PI 工作台构建 | `npm run build`（PI 项目） | TypeScript、Vite 成功；仅构建验证 | — | — | — |
+| Django 系统配置检查 | `.\.venv\Scripts\python.exe manage.py check`（ERP backend） | 通过，无错误 | 1 | 0 | 0 |
+| Django 迁移漂移检查 | `.\.venv\Scripts\python.exe manage.py makemigrations --check --dry-run`（ERP backend） | 通过，无未生成迁移 | 1 | 0 | 0 |
+
+关联测试额外覆盖：来源 SKU/EAN 与声明值一致性、精确商品 ID 对应、供应商 SKU 的 Supplier+Product、重复映射拒绝、整批回滚、父记录缺失/乱序拒绝、历史关系变更审计、海运柜与 ERP 收货单一致性。`productCode` 没有自动假定为 EAN，需调用端显式分类。
+
+第一次 PI 同步器单测运行中，原有“缺少 ERP 商品 ID”断言 fixture 未提供新增的 productCode 类型映射，测试在更早的输入验证处失败；已修正 fixture 并重跑，最终结果为 5/5。该首次失败已修复，不是未解决失败。
+
+并发用例使用 `skipUnless(connection.vendor == "postgresql")`。本地测试数据库是 SQLite，故仅记录为跳过，未验证 PostgreSQL 并发隔离和真实并发幂等。真实云端测试仍为 0。
+
 ## 真正执行并通过的测试
 
 | 阶段 | 测试名称 | 测试命令 | 结果 | 通过 | 失败 |
 |---|---|---|---|---:|---:|
-| 阶段二 | ERP Django 全量套件 | `python manage.py test --verbosity 1` | 通过，121.850 秒 | 350 | 0 |
-| 阶段二 | PI/ERP 同步与 WMS 上传 API（未加入最后的标识 API 测试前） | `python manage.py test integrations.test_pi_workbench_sync integrations.test_wms_offline_sync --verbosity 1` | 通过 | 9 | 0 |
-| 阶段二 | PI/ERP 集成专项 | `python manage.py test integrations.test_pi_workbench_sync --verbosity 1` | 通过 | 7 | 0 |
-| 阶段二 | PI 同步器单元测试 | `node ..\..\..\source\wms\wms-location-manager-research-pospanda-api-discovery\node_modules\tsx\dist\cli.mjs --test tests\erp-workbench-sync.test.ts` | 通过 | 3 | 0 |
+| 阶段二（前一轮） | ERP Django 全量套件 | `python manage.py test --verbosity 1` | 通过，121.850 秒；已由本轮全量结果更新 | 350 | 0 |
+| 阶段二（前一轮） | PI/ERP 同步与 WMS 上传 API | `python manage.py test integrations.test_pi_workbench_sync integrations.test_wms_offline_sync --verbosity 1` | 通过；旧记录 | 9 | 0 |
+| 阶段二（前一轮） | PI/ERP 集成专项 | `python manage.py test integrations.test_pi_workbench_sync --verbosity 1` | 通过；旧记录，当前为 21 通过/1 跳过 | 7 | 0 |
+| 阶段二（前一轮） | PI 同步器单元测试 | `node ..\..\..\source\wms\wms-location-manager-research-pospanda-api-discovery\node_modules\tsx\dist\cli.mjs --test tests\erp-workbench-sync.test.ts` | 通过；旧记录，当前为 5/5 | 3 | 0 |
 | 阶段二 | Django 系统配置检查 | `python manage.py check` | 通过，无错误 | 1 | 0 |
 | 阶段二 | Django 迁移漂移检查 | `python manage.py makemigrations --check --dry-run` | 通过，无未生成迁移 | 1 | 0 |
 | 阶段一基线 | ERP 全量套件 | `python manage.py test` | 通过 | 343 | 0 |
