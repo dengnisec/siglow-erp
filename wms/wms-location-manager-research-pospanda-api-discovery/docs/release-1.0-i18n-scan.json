@@ -1,0 +1,21 @@
+{
+  "generatedAt": "2026-08-20T12:10:29.133Z",
+  "localeParity": {
+    "zhCNKeyCount": 4167,
+    "itITKeyCount": 4167,
+    "missingInItIT": [],
+    "missingInZhCN": [],
+    "missingInItITCount": 0,
+    "missingInZhCNCount": 0
+  },
+  "hardcodedUiStrings": {
+    "chineseLiteralCount": 0,
+    "chineseLiterals": [],
+    "italianLiteralCount": 0,
+    "italianLiterals": []
+  },
+  "summary": {
+    "parityOk": true,
+    "hardcodedChineseOk": true
+  }
+}

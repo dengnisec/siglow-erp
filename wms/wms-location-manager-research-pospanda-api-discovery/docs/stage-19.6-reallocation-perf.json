@@ -1,0 +1,12 @@
+{
+  "heapUsedMB": 10.7,
+  "rssMB": 89.7,
+  "preview_p95_ms": 1.02,
+  "commit_ms": 1.69,
+  "request_detail_p95_ms": 0.34,
+  "execution_patch_p95_ms": 0.04,
+  "notes": {
+    "complexity": "candidate search reuses AvailabilityService + rankAndAllocate; apply is O(selections) in one IMMEDIATE txn",
+    "locks": "SQLite IMMEDIATE transaction on apply; availability re-checked per selection"
+  }
+}

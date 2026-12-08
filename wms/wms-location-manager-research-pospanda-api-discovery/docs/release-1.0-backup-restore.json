@@ -1,0 +1,16 @@
+{
+  "mode": "restore",
+  "startedAt": "2026-08-01T21:41:07.996Z",
+  "finishedAt": "2026-08-01T21:41:08.010Z",
+  "pass": true,
+  "targetPath": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\wms-restore-target\\wms.sqlite",
+  "checks": {
+    "relationCount": 1,
+    "totalQuantity": 55,
+    "negativeStock": 0,
+    "orphanRelations": 0,
+    "ledgerDeltaVsOnHand": 0,
+    "pass": true
+  },
+  "manifestVerified": true
+}

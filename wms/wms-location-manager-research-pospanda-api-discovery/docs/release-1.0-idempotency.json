@@ -1,0 +1,13 @@
+{
+  "reportRun": {
+    "pass": true,
+    "runsCreated": 1,
+    "duplicateResponses": 99,
+    "firstRunId": 1
+  },
+  "shipmentConfirm": {
+    "pass": true,
+    "duplicateResponses": 99
+  },
+  "pass": true
+}

@@ -1,0 +1,61 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# --- added for initial commit ---
+node_modules/
+dist/
+dist-electron/
+release/
+release-out/
+out/
+# build/: keep icon sources only, ignore PyInstaller output
+build/*
+!build/icon.ico
+!build/icon-source.png
+!build/ean-icon.ico
+!build/ean-icon-source.png
+*.exe
+*.blockmap
+*.msi
+*.zip
+*.7z
+# customer data
+data/
+# env / secrets
+.env*
+!.env.example
+pi-workbench-accounts*.json
+*accounts*.json
+session.json
+*.pem
+*.key
+*.pfx
+secrets/
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.log

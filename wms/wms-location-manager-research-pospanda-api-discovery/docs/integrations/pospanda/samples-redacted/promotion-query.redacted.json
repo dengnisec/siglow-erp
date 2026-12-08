@@ -1,0 +1,84 @@
+{
+  "source": "captured request/response",
+  "saz": "POSPanda_Full_API.saz",
+  "session_id": "0003",
+  "evidence": "captured request + captured response",
+  "request": {
+    "method": "POST",
+    "path": "/Stage/Api/Promotion/V1/Query",
+    "headers_redacted": {
+      "Host": "2bqf4t7z02.execute-api.eu-west-3.amazonaws.com",
+      "User-Agent": "PandaApp RestSharp/112.1.0.0",
+      "Data-Signature": "[REDACTED]",
+      "Accept": "application/json, text/json, text/x-json, text/javascript, application/xml, text/xml",
+      "Accept-Encoding": "gzip, deflate, br",
+      "Content-Type": "application/json; charset=utf-8",
+      "Content-Length": "233"
+    },
+    "body_redacted": {
+      "Data": {
+        "IsCoupon": false,
+        "StartDateTime": "2026-08-02T00:00:00"
+      },
+      "Account": "siglowit",
+      "JobNumber": "admin",
+      "ClientAppId": "siglowit-Backstage-[REDACTED_UUID]",
+      "UseClientAppKey": "[REDACTED]",
+      "AppType": 2,
+      "Version": "1.8.6.1"
+    },
+    "body_field_summary": {
+      "Data": {
+        "IsCoupon": "bool",
+        "StartDateTime": "str"
+      },
+      "Account": "str",
+      "JobNumber": "str",
+      "ClientAppId": "str",
+      "UseClientAppKey": "[REDACTED]",
+      "AppType": "int",
+      "Version": "str"
+    },
+    "data_signature_length": "[REDACTED]"
+  },
+  "response": {
+    "status_line": "HTTP/1.1 400 Bad Request",
+    "content_encoding": "gzip",
+    "body_redacted": {
+      "Info": {
+        "Level": 2,
+        "IsSuccess": false,
+        "HasWarning": false,
+        "Details": [
+          {
+            "IsSuccess": false,
+            "HasWarning": false,
+            "Level": 2,
+            "CreateDateTime": "2026-08-02T19:37:52.6064712Z",
+            "Target": "",
+            "FormatMessage": "<NotFound>"
+          }
+        ]
+      },
+      "Data": []
+    },
+    "body_field_summary": {
+      "Info": {
+        "Level": "int",
+        "IsSuccess": "bool",
+        "HasWarning": "bool",
+        "Details": [
+          {
+            "IsSuccess": "bool",
+            "HasWarning": "bool",
+            "Level": "int",
+            "CreateDateTime": "str",
+            "Target": "str",
+            "FormatMessage": "str"
+          }
+        ]
+      },
+      "Data": []
+    }
+  }
+}

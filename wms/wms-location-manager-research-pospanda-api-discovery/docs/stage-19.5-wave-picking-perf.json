@@ -1,0 +1,14 @@
+{
+  "heapUsedMB": 13.6,
+  "rssMB": 136.7,
+  "candidate_p95_ms": 11.49,
+  "preview_100_orders_p95_ms": 24.27,
+  "commit_100_orders_ms": 828.44,
+  "wave_detail_p95_ms": 0.49,
+  "scan_location_p95_ms": 17.55,
+  "confirm_pick_ms": 10.74,
+  "notes": {
+    "complexity": "candidates O(n orders * snapshot); merge stops O(items); scans O(1) keyed by stop",
+    "locks": "SQLite write transactions on create/pick/sort; unique indexes prevent double occupancy"
+  }
+}

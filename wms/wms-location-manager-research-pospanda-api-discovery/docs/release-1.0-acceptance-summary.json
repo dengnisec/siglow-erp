@@ -1,0 +1,85 @@
+{
+  "generatedAt": "2026-08-01T21:41:21.485Z",
+  "startedAt": "2026-08-01T21:41:20.637Z",
+  "tmpBase": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\wms-release-accept-ZrxjkX",
+  "acceptanceDbPath": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\wms-release-accept-ZrxjkX\\stock-check.sqlite",
+  "latestMigration": "043_warehouse_reports_core",
+  "pass": true,
+  "sections": {
+    "migrations": true,
+    "stockConsistency": true,
+    "closedLoop": true,
+    "idempotency": true
+  },
+  "migrationResults": [
+    {
+      "path": "empty_to_latest",
+      "dbPath": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\wms-release-accept-ZrxjkX\\empty.sqlite",
+      "durationMs": 116,
+      "appliedCount": 43,
+      "lastMigration": "043_warehouse_reports_core",
+      "expectedLast": "043_warehouse_reports_core",
+      "tableCount": 235,
+      "pass": true
+    },
+    {
+      "path": "freeze_033_upgrade_043",
+      "dbPath": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\wms-release-accept-ZrxjkX\\freeze.sqlite",
+      "durationMs": 111,
+      "at033Last": "033_shipment_confirmation_core",
+      "upgradedCount": 10,
+      "atLatestLast": "043_warehouse_reports_core",
+      "expected033": "033_shipment_confirmation_core",
+      "expectedLatest": "043_warehouse_reports_core",
+      "stage197TablesPresent": true,
+      "pass": true
+    },
+    {
+      "path": "demo_seed_then_upgrade",
+      "dbPath": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\wms-release-accept-ZrxjkX\\demo.sqlite",
+      "durationMs": 111,
+      "seed": {
+        "warehouseId": 1,
+        "productId": 1,
+        "locationId": 1,
+        "barcode": "ACC-BAR-001"
+      },
+      "quantityBefore": 60,
+      "quantityAfter": 60,
+      "txBefore": 2,
+      "txAfter": 2,
+      "lastMigration": "043_warehouse_reports_core",
+      "pass": true
+    }
+  ],
+  "stockLedger": {
+    "pass": true,
+    "relationCount": 1
+  },
+  "closedLoop": {
+    "pass": true,
+    "beforeOnHand": 30,
+    "afterOnHand": 24,
+    "shippedQty": 6,
+    "orderStatus": "shipped",
+    "txDelta": 1
+  },
+  "idempotency": {
+    "reportRun": {
+      "pass": true,
+      "runsCreated": 1,
+      "duplicateResponses": 99,
+      "firstRunId": 1
+    },
+    "shipmentConfirm": {
+      "pass": true,
+      "duplicateResponses": 99
+    },
+    "pass": true
+  },
+  "artifacts": {
+    "migrationResults": "D:\\CursorProjects\\wms-location-manager\\docs\\release-1.0-migration-results.json",
+    "stockLedger": "D:\\CursorProjects\\wms-location-manager\\docs\\release-1.0-stock-ledger.json",
+    "idempotency": "D:\\CursorProjects\\wms-location-manager\\docs\\release-1.0-idempotency.json"
+  }
+}

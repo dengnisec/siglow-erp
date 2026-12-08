@@ -1,0 +1,52 @@
+---
+description: SIGLOW WMS fixed roadmap and anti-drift rules — read before any Stage work
+alwaysApply: true
+---
+
+# SIGLOW WMS — Roadmap & Anti-Drift
+
+**Before any Stage or feature work, read the full roadmap:**
+
+`docs/SIGLOW_WMS_ROADMAP.md`
+
+## System
+
+This is a **WMS** (warehouse / inventory / locations / inbound / putaway / pick / count / replenish / outbound / inventory analysis). It is **not** ERP, TMS, CRM, finance, purchase, or sales.
+
+## Formal baseline
+
+- **Mainline baseline Commit:** `cb4f206a95aa5064d8f699958007092df2a34e24` (Stage 19.7)
+- **Do not** base new work on Stage 19.8 ERP, 19.9 Packing, or 19.10 Carrier branches (keep those branches; they are not mainline)
+
+## Stage order (do not reorder without explicit user approval)
+
+```text
+20.0 Aging → 20.1 ABC/turnover → 20.2 Smart putaway → 20.3 Smart picking 2.0
+→ 20.4 Map/heatmap → 20.5 Cycle count → 20.6 Replenishment → 20.7 Ops dashboard
+→ 21.0 Reports
+```
+
+After finishing a Stage: **stop**, write Completion Report, **wait for acceptance**. Never start the next Stage unprompted.
+
+## Hard stops (unless user explicitly requests)
+
+```text
+ERP · Carrier · Tracking · Invoice · Finance · CRM · Purchase · Sales · Transport · Payment
+Unauthorized Packing expansion
+```
+
+## Before coding: output Stage Scope Check
+
+Answer all 14 questions in `docs/SIGLOW_WMS_ROADMAP.md` §六. If scope includes a hard-stop topic, **halt**.
+
+## Inventory
+
+All stock mutations go through **`InventoryService`**. No direct SQL stock updates, no Renderer stock writes, no silent corrections.
+
+## Intelligence features
+
+Explainable, previewable, configurable, overridable with reason, auditable, disableable. Never black-box auto stock moves / scrap / purchase.
+
+## Git
+
+One Stage → one feature branch from the **approved baseline**. Append-only migrations. No unrelated refactors. No next-Stage or deferred-domain code mixed in.

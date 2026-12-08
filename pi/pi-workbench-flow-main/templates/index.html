@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Siglow EAN 管理</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <h1>Siglow EAN 管理</h1>
+      <p class="subtitle">本地号段管理 · 按需导出 Excel</p>
+    </div>
+    <div class="header-actions">
+      <button id="btnReload" class="btn btn-ghost">重新加载</button>
+      <button id="btnSave" class="btn btn-primary">保存到 Excel</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="stats-section">
+      <div class="stats-header">
+        <span class="stats-hint">点击号段卡片选择当前号段</span>
+        <button type="button" id="btnClearPrefixSelect" class="btn btn-ghost btn-sm" hidden>清除选择</button>
+      </div>
+      <section class="stats-grid" id="statsGrid"></section>
+    </section>
+
+    <section class="panel">
+      <div class="tabs">
+        <button class="tab active" data-tab="assign">分配 EAN</button>
+        <button class="tab" data-tab="generate">号段生成</button>
+        <button class="tab" data-tab="import">批量导入</button>
+        <button class="tab" data-tab="search">查询记录</button>
+        <button class="tab" data-tab="settings">设置</button>
+      </div>
+
+      <div class="tab-panel active" id="panel-assign">
+        <form id="assignForm" class="form-grid">
+          <div class="form-group full">
+            <label class="checkbox-label">
+              <input type="checkbox" id="autoAssign" checked>
+              自动分配下一个可用 EAN
+            </label>
+          </div>
+
+          <div class="form-group" id="gtinGroup" hidden>
+            <label for="gtin">EAN / GTIN</label>
+            <input type="text" id="gtin" placeholder="8053291560007" maxlength="13">
+            <small id="gtinHint"></small>
+          </div>
+
+          <div class="form-group">
+            <label for="prefix">号段前缀</label>
+            <select id="prefix">
+              <option value="">不限（按顺序）</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="xgyArtNo">XGY 货号</label>
+            <input type="text" id="xgyArtNo" placeholder="656734">
+          </div>
+
+          <div class="form-group">
+            <label for="tipologia">产品类型</label>
+            <input type="text" id="tipologia" placeholder="ADAPTER">
+          </div>
+
+          <div class="form-group">
+            <label for="variant">产品型号 *</label>
+            <input type="text" id="variant" placeholder="8031 - S11 White" required>
+          </div>
+
+          <div class="form-group full">
+            <label for="description">产品描述 *</label>
+            <input type="text" id="description" placeholder="ADAPTER 8031 White S11 250V Max. 1500W">
+          </div>
+
+          <div class="form-group">
+            <label for="marca">品牌</label>
+            <input type="text" id="marca" value="PALMEEDOR">
+          </div>
+
+          <div class="form-group full actions">
+            <button type="button" id="btnPreviewNext" class="btn btn-ghost">预览下一个 EAN</button>
+            <button type="button" id="btnCheckDup" class="btn btn-ghost">检查重复</button>
+            <button type="submit" class="btn btn-primary">分配 / 登记</button>
+          </div>
+        </form>
+        <div id="assignQueuePanel" class="queue-panel" hidden>
+          <div class="queue-header">
+            <h3 class="section-title">批量分配队列</h3>
+            <span id="assignQueueCount" class="file-name"></span>
+          </div>
+          <div class="form-grid queue-shared">
+            <div class="form-group">
+              <label for="queueTipologia">产品类型（共用）</label>
+              <input type="text" id="queueTipologia" placeholder="ADAPTER">
+            </div>
+            <div class="form-group">
+              <label for="queueMarca">品牌（共用）</label>
+              <input type="text" id="queueMarca" value="PALMEEDOR">
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>EAN</th>
+                  <th>产品型号 *</th>
+                  <th>产品描述 *</th>
+                  <th>XGY 货号</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="assignQueueBody"></tbody>
+            </table>
+          </div>
+          <div class="import-actions">
+            <button type="button" id="btnBatchAssign" class="btn btn-primary">批量登记</button>
+            <button type="button" id="btnClearQueue" class="btn btn-ghost">清空队列</button>
+          </div>
+          <div class="form-group full" style="margin-top:0.5rem">
+            <label class="checkbox-label">
+              <input type="checkbox" id="autoSaveAfterBatch">
+              登记完成后自动保存到 Excel
+            </label>
+          </div>
+          <div id="assignQueueResult" class="result-box" hidden></div>
+        </div>
+        <div id="assignResult" class="result-box" hidden></div>
+        <div id="dupWarning" class="warning-box" hidden></div>
+      </div>
+
+      <div class="tab-panel" id="panel-generate">
+        <div class="import-intro">
+          <p>输入任意 <strong>7 位号段</strong> + <strong>5 位商品码</strong> 生成 EAN-13。批量生成后<strong>自动写入系统</strong>（无需 Excel），需要时再点顶部「保存到 Excel」。</p>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="genPrefix">号段前缀（7 位）</label>
+            <input type="text" id="genPrefix" placeholder="7 位号段" maxlength="13" list="prefixList">
+            <datalist id="prefixList"></datalist>
+          </div>
+          <div class="form-group">
+            <label for="genItemCode">商品编码（5 位，可选）</label>
+            <input type="text" id="genItemCode" placeholder="56000" maxlength="5">
+          </div>
+          <div class="form-group full">
+            <label class="checkbox-label">
+              <input type="checkbox" id="genAutoNext">
+              自动取该号段下一个可用 EAN（忽略商品编码）
+            </label>
+          </div>
+          <div class="form-group full actions">
+            <button type="button" id="btnGenerateOne" class="btn btn-primary">生成 EAN</button>
+            <button type="button" id="btnUseGenerated" class="btn btn-ghost" disabled>填入分配表单</button>
+          </div>
+        </div>
+        <div id="genSingleResult" class="result-box" hidden></div>
+
+        <h3 class="section-title">批量生成</h3>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="genBatchPrefix">号段前缀 <span id="genBatchPrefixAvail" class="prefix-avail-inline"></span></label>
+            <input type="text" id="genBatchPrefix" placeholder="7 位号段" maxlength="7">
+          </div>
+          <div class="form-group">
+            <label for="genStartItem">起始商品编码</label>
+            <input type="text" id="genStartItem" placeholder="56000" maxlength="5" value="56000">
+          </div>
+          <div class="form-group">
+            <label for="genCount">生成数量（最多 5000）</label>
+            <input type="number" id="genCount" min="1" max="5000" value="10">
+          </div>
+          <div class="form-group">
+            <label for="genBatchAlias">备用名</label>
+            <input type="text" id="genBatchAlias" placeholder="例如：白色系列 / 2026Q1" maxlength="40">
+          </div>
+          <div class="form-group full">
+            <label class="checkbox-label">
+              <input type="checkbox" id="genAutoImport" checked>
+              生成后自动导入系统（实时保存，无需 Excel）
+            </label>
+          </div>
+          <div class="form-group full actions">
+            <button type="button" id="btnGenerateBatch" class="btn btn-primary">批量生成</button>
+            <button type="button" id="btnUseBatchGenerated" class="btn btn-ghost" disabled>填入分配表单</button>
+            <button type="button" id="btnCopyBatch" class="btn btn-ghost" disabled>复制全部 EAN</button>
+          </div>
+        </div>
+        <div id="genBatchSummary" class="result-box" hidden></div>
+        <div class="table-wrap" id="genBatchWrap" hidden>
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>EAN</th>
+                <th>号段</th>
+                <th>商品码</th>
+                <th>校验位</th>
+                <th>池中状态</th>
+                <th>产品</th>
+              </tr>
+            </thead>
+            <tbody id="genBatchBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="panel-import">
+        <div class="import-intro">
+          <p>支持 Excel (.xlsx) 或 CSV 批量导入。可下载模板，预览后再执行。每次导入会记录<strong>操作日期</strong>到本地日志。</p>
+        </div>
+
+        <div class="import-mode">
+          <label class="mode-card">
+            <input type="radio" name="importType" value="new_assign" checked>
+            <div>
+              <strong>批量分配新 EAN</strong>
+              <span>文件中无需 EAN 列，系统自动按顺序分配空闲编号</span>
+            </div>
+          </label>
+          <label class="mode-card">
+            <input type="radio" name="importType" value="existing_ean">
+            <div>
+              <strong>批量登记已有 EAN</strong>
+              <span>文件中必须包含 EAN 列，将产品信息登记到指定编号</span>
+            </div>
+          </label>
+        </div>
+
+        <div class="form-grid import-options">
+          <div class="form-group">
+            <label for="importDate">操作日期（默认）</label>
+            <input type="date" id="importDate">
+          </div>
+          <div class="form-group" id="importPrefixGroup">
+            <label for="importPrefix">号段前缀（新分配时） <span id="importPrefixAvail" class="prefix-avail-inline"></span></label>
+            <select id="importPrefix">
+              <option value="">不限（按顺序）</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="checkbox-label">
+              <input type="checkbox" id="importUpdateExisting">
+              已有 EAN 被占用时覆盖更新
+            </label>
+          </div>
+        </div>
+
+        <div class="import-actions">
+          <a id="btnDownloadTemplate" class="btn btn-ghost" href="/api/import/template?type=new_assign">下载模板</a>
+          <label class="btn btn-ghost file-btn">
+            选择文件
+            <input type="file" id="importFile" accept=".xlsx,.xls,.csv" hidden>
+          </label>
+          <span id="importFileName" class="file-name">未选择文件</span>
+          <button id="btnImportPreview" class="btn btn-ghost" disabled>预览</button>
+          <button id="btnImportExecute" class="btn btn-primary" disabled>确认导入</button>
+        </div>
+
+        <div id="importSummary" class="result-box" hidden></div>
+        <div class="table-wrap" id="importResultWrap" hidden>
+          <table>
+            <thead>
+              <tr>
+                <th>行号</th>
+                <th>状态</th>
+                <th>EAN</th>
+                <th>型号</th>
+                <th>描述</th>
+                <th>操作日期</th>
+                <th>说明</th>
+              </tr>
+            </thead>
+            <tbody id="importResultBody"></tbody>
+          </table>
+        </div>
+
+        <h3 class="section-title">导入历史</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>批次</th>
+                <th>操作日期</th>
+                <th>类型</th>
+                <th>行号</th>
+                <th>EAN</th>
+                <th>型号</th>
+                <th>状态</th>
+                <th>说明</th>
+              </tr>
+            </thead>
+            <tbody id="importLogBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="panel-search">
+        <div class="search-bar">
+          <input type="text" id="searchQuery" placeholder="搜索 EAN、型号、描述、XGY 货号...">
+          <select id="searchStatus">
+            <option value="all">全部</option>
+            <option value="used">已使用</option>
+            <option value="available">可用</option>
+          </select>
+          <select id="searchPrefix">
+            <option value="">全部号段</option>
+          </select>
+          <button id="btnSearch" class="btn btn-primary">搜索</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>EAN</th>
+                <th>状态</th>
+                <th>产品类型</th>
+                <th>型号</th>
+                <th>描述</th>
+                <th>XGY</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="recordsBody"></tbody>
+          </table>
+        </div>
+        <div class="pagination" id="pagination"></div>
+      </div>
+
+      <div class="tab-panel" id="panel-settings">
+        <div class="import-intro">
+          <p>数据默认保存在<strong>本地系统</strong>（<code>ean_pool.json</code>），与 Excel 无关。只有点击顶部「保存到 Excel」时才导出表格。</p>
+        </div>
+
+        <div class="form-group full">
+          <label>系统数据文件</label>
+          <code id="poolFilePath" class="path-display"></code>
+          <small>批量生成、分配、导入等操作会实时写入此文件</small>
+        </div>
+
+        <div class="form-group full">
+          <label for="excelPath">Excel 导出路径（可选）</label>
+          <div class="path-row">
+            <input type="text" id="excelPath" class="path-input" placeholder="保存到 Excel 时使用此路径">
+            <button type="button" id="btnBrowseExcel" class="btn btn-ghost">浏览…</button>
+          </div>
+          <small id="excelPathHint">尚未导出过 Excel 时，首次保存将自动创建文件</small>
+        </div>
+
+        <div class="import-actions">
+          <button id="btnApplyExportPath" class="btn btn-primary">保存导出路径</button>
+          <button type="button" id="btnImportExcel" class="btn btn-ghost">从 Excel 加载到系统</button>
+          <button type="button" id="btnClearPool" class="btn btn-danger">清空系统数据</button>
+          <button type="button" id="btnOpenDataFolder" class="btn btn-ghost">打开数据文件夹</button>
+        </div>
+
+        <div class="form-group full" id="dataFolderGroup" style="margin-top:1rem">
+          <label>本地数据目录</label>
+          <code id="dataFolderPath" class="path-display"></code>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="progressOverlay" class="progress-overlay" hidden>
+    <div class="progress-card">
+      <div id="progressTitle" class="progress-title">处理中…</div>
+      <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+      <div id="progressText" class="progress-text">0%</div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <dialog id="editDialog">
+    <form id="editForm" method="dialog">
+      <h3>编辑 EAN 记录</h3>
+      <input type="hidden" id="editGtin">
+      <div class="form-group">
+        <label>EAN</label>
+        <input type="text" id="editGtinDisplay" readonly>
+      </div>
+      <div class="form-group">
+        <label for="editTipologia">产品类型</label>
+        <input type="text" id="editTipologia">
+      </div>
+      <div class="form-group">
+        <label for="editVariant">产品型号</label>
+        <input type="text" id="editVariant">
+      </div>
+      <div class="form-group">
+        <label for="editDescription">产品描述</label>
+        <input type="text" id="editDescription">
+      </div>
+      <div class="form-group">
+        <label for="editXgy">XGY 货号</label>
+        <input type="text" id="editXgy">
+      </div>
+      <div class="form-group">
+        <label for="editMarca">品牌</label>
+        <input type="text" id="editMarca">
+      </div>
+      <div class="dialog-actions">
+        <button type="button" id="btnRelease" class="btn btn-danger">释放 EAN</button>
+        <button type="button" class="btn btn-ghost" onclick="document.getElementById('editDialog').close()">取消</button>
+        <button type="submit" class="btn btn-primary">保存修改</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+order_id,order_no,revision,status,warehouse_code,order_date,required_ship_date,customer_code,customer_name,line_id,line_no,product_reference,barcode,description,quantity,uom,notes
+SO-DEMO-001,SO-DEMO-001,1,open,SETTIMO,2026-08-16,2026-08-20,C001,Demo Customer,L1,1,QA-0001,,示例货号1请改成真实货号,10,EA,示例订单-可删改
+SO-DEMO-001,SO-DEMO-001,1,open,SETTIMO,2026-08-16,2026-08-20,C001,Demo Customer,L2,2,QA-0002,,示例货号2请改成真实货号,5,EA,示例订单-可删改
+SO-DEMO-002,SO-DEMO-002,1,open,SETTIMO,2026-08-16,2026-08-21,C002,Another Customer,L1,1,QA-0003,,另一张单的一行,3,EA,

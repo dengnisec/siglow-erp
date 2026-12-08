@@ -1,0 +1,94 @@
+{
+  "source": "captured request/response",
+  "saz": "POSPanda_Full_API.saz",
+  "session_id": "0013",
+  "evidence": "captured request + captured response",
+  "request": {
+    "method": "POST",
+    "path": "/Stage/Api/ProductHistory/V1/Query",
+    "headers_redacted": {
+      "Host": "2bqf4t7z02.execute-api.eu-west-3.amazonaws.com",
+      "User-Agent": "PandaApp RestSharp/112.1.0.0",
+      "Data-Signature": "[REDACTED]",
+      "Accept": "application/json, text/json, text/x-json, text/javascript, application/xml, text/xml",
+      "Accept-Encoding": "gzip, deflate, br",
+      "Content-Type": "application/json; charset=utf-8",
+      "Content-Length": "348"
+    },
+    "body_redacted": null,
+    "body_field_summary": null,
+    "data_signature_length": "[REDACTED]"
+  },
+  "response": {
+    "status_line": "HTTP/1.1 200 OK",
+    "content_encoding": "gzip",
+    "body_redacted": {
+      "Info": {
+        "Level": 0,
+        "IsSuccess": true,
+        "HasWarning": false,
+        "Details": []
+      },
+      "Data": [
+        {
+          "Id": 7489449428226023424,
+          "ProductId": 7444874254102495232,
+          "Account": "",
+          "EmployeeId": 7444728956127236096,
+          "Barcode": "8053630050411",
+          "FinalPurchasePrice": 0.35,
+          "RetailPrice": 1.05,
+          "CustomerPrice": 0.63,
+          "SellPrice3": 1.05,
+          "SellPrice4": 0.0,
+          "DiscountType": 2,
+          "IsCustomerPoint": true,
+          "CreateDateTime": "2026-08-01T22:38:10.883061Z",
+          "Version": 154
+        },
+        {
+          "Id": 7488247429243588608,
+          "ProductId": 7465396618023399424,
+          "Account": "",
+          "EmployeeId": 7451626363403849728,
+          "Barcode": "8056121550001",
+          "FinalPurchasePrice": 7.4,
+          "RetailPrice": 9.5,
+          "OldRetailPrice": 9.0,
+          "OldCustomerPrice": 9.0,
+          "CustomerPrice": 9.5,
+          "DiscountType": 2,
+          "IsCustomerPoint": true,
+          "CreateDateTime": "2026-07-29T15:01:51.973248Z",
+          "Version": 153
+        }
+      ]
+    },
+    "body_field_summary": {
+      "Info": {
+        "Level": "int",
+        "IsSuccess": "bool",
+        "HasWarning": "bool",
+        "Details": []
+      },
+      "Data": [
+        {
+          "Id": "int",
+          "ProductId": "int",
+          "Account": "str",
+          "EmployeeId": "int",
+          "Barcode": "str",
+          "FinalPurchasePrice": "float",
+          "RetailPrice": "float",
+          "CustomerPrice": "float",
+          "SellPrice3": "float",
+          "SellPrice4": "float",
+          "DiscountType": "int",
+          "IsCustomerPoint": "bool",
+          "CreateDateTime": "str",
+          "Version": "int"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "version": "1.0.0-rc.1",
+  "generatedAt": "2026-08-01T21:54:00.000Z",
+  "baselineCommit": "f29909a68933a3b5a980192228d37eb2b6d1480d",
+  "electron": "35.7.5",
+  "betterSqlite3": "12.11.1",
+  "sqlite": "3.53.2",
+  "nodeBuildHost": "v22.22.0",
+  "artifacts": [
+    {
+      "name": "SIGLOW-WMS-1.0.0-rc.1-win-x64.exe",
+      "path": "D:\\CursorProjects\\wms-location-manager\\release\\SIGLOW-WMS-1.0.0-rc.1-win-x64.exe",
+      "sha256": "940ED3DB7D2FAB8BD39F0F51FA96B443AED2F8BFA41C1A5C70D06640660505DD",
+      "bytes": 96922702
+    },
+    {
+      "name": "SIGLOW-WMS-1.0.0-rc.1-portable-x64.exe",
+      "path": "D:\\CursorProjects\\wms-location-manager\\release\\SIGLOW-WMS-1.0.0-rc.1-portable-x64.exe",
+      "sha256": "39763D08BEB748BDB85289371E9A0F718091CF12B90967868588BD026AF9CDF5",
+      "bytes": 96692776
+    }
+  ],
+  "installVerification": {
+    "nsisSilentInstall": true,
+    "launch": true,
+    "dbPath": "%APPDATA%\\\\wms-location-manager\\\\wms.sqlite",
+    "migrations": 43,
+    "lastMigration": "043_warehouse_reports_core",
+    "restartPersistsData": true,
+    "uninstallKeepsUserDataDb": true
+  },
+  "packageContentChecks": {
+    "electronMain": true,
+    "appAsar": true,
+    "betterSqlite3Native": true,
+    "noTestsDocsScripts": true,
+    "noEnvOrDemoDb": true
+  },
+  "deliverableForWarehouseStaff": true
+}

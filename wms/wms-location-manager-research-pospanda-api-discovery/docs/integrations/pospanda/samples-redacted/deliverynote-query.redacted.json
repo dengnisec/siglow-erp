@@ -1,0 +1,485 @@
+{
+  "source": "captured request/response",
+  "saz": "POSPanda_Full_API.saz",
+  "session_id": "0015",
+  "evidence": "captured request + captured response",
+  "request": {
+    "method": "POST",
+    "path": "/Stage/Api/DeliveryNote/V2/Query",
+    "host": "[HOST execute-api.eu-west-3.amazonaws.com Stage]",
+    "headers_redacted": {
+      "Host": "2bqf4t7z02.execute-api.eu-west-3.amazonaws.com",
+      "User-Agent": "PandaApp RestSharp/112.1.0.0",
+      "Data-Signature": "[REDACTED]",
+      "Accept": "application/json, text/json, text/x-json, text/javascript, application/xml, text/xml",
+      "Accept-Encoding": "gzip, deflate, br",
+      "Content-Type": "application/json; charset=utf-8",
+      "Content-Length": "340"
+    },
+    "body_redacted": {
+      "Data": {
+        "Account": "siglowit",
+        "IsParentStore": false,
+        "IncludeReceivingNotes": true,
+        "StartDateTime": "2026-03-31T22:00:00",
+        "EndDateTime": "2026-08-02T21:59:59",
+        "DetailText": ""
+      },
+      "Account": "siglowit",
+      "JobNumber": "admin",
+      "ClientAppId": "siglowit-Backstage-[REDACTED_UUID]",
+      "UseClientAppKey": "[REDACTED]",
+      "AppType": 2,
+      "Version": "1.8.6.1"
+    },
+    "body_field_summary": {
+      "Data": {
+        "Account": "str",
+        "IsParentStore": "bool",
+        "IncludeReceivingNotes": "bool",
+        "StartDateTime": "str",
+        "EndDateTime": "str",
+        "DetailText": "str"
+      },
+      "Account": "str",
+      "JobNumber": "str",
+      "ClientAppId": "str",
+      "UseClientAppKey": "[REDACTED]",
+      "AppType": "int",
+      "Version": "str"
+    },
+    "data_signature_length": "[REDACTED]"
+  },
+  "response": {
+    "status_line": "HTTP/1.1 200 OK",
+    "content_encoding": "gzip",
+    "body_redacted": {
+      "Info": {
+        "Level": 0,
+        "IsSuccess": true,
+        "HasWarning": false,
+        "Details": []
+      },
+      "Data": [
+        {
+          "Id": 7452797551784464384,
+          "Account": "siglowit",
+          "IsNoneNoteMode": false,
+          "IsDeleted": false,
+          "Type": 0,
+          "SerialNumber": "20260422191642",
+          "DeliveryNumber": "1",
+          "State": 4,
+          "IsVerified": true,
+          "EmployeeId": 7451626363403849728,
+          "Employee": {
+            "Id": 7451626363403849728,
+            "JobNumber": "elisa",
+            "Name": "elisa",
+            "ReportLimitDays": -1,
+            "Password": "[REDACTED]",
+            "IsEnable": true,
+            "IsDeleted": false,
+            "CanUpdate": true,
+            "CreateDateTime": "2026-04-19T13:42:37.307786Z",
+            "UpdateDateTime": "2026-04-27T15:05:05.766963Z",
+            "Version": 20,
+            "Permissions": [
+              20001,
+              10001
+            ],
+            "IsAllowAllStore": true,
+            "Stores": "ALL",
+            "DisabledPermission": 0,
+            "ReportPermission": 9223372036854775807
+          },
+          "ReceivingerId": 7444728956127236096,
+          "Receivinger": {
+            "Id": 7444728956127236096,
+            "JobNumber": "admin",
+            "Name": "admin",
+            "ReportLimitDays": -1,
+            "Password": "[REDACTED]",
+            "IsEnable": true,
+            "IsDeleted": false,
+            "CanUpdate": false,
+            "CreateDateTime": "2026-03-31T12:54:59.480857Z",
+            "UpdateDateTime": "2026-04-08T10:03:21.85752Z",
+            "Version": 14,
+            "Permissions": [
+              10000
+            ],
+            "IsAllowAllStore": true,
+            "Stores": "ALL",
+            "DisabledPermission": 0,
+            "ReportPermission": 9223372036854775807
+          },
+          "ReviewerId": 7444728956127236096,
+          "Reviewer": {
+            "Id": 7444728956127236096,
+            "JobNumber": "admin",
+            "Name": "admin",
+            "ReportLimitDays": -1,
+            "Password": "[REDACTED]",
+            "IsEnable": true,
+            "IsDeleted": false,
+            "CanUpdate": false,
+            "CreateDateTime": "2026-03-31T12:54:59.480857Z",
+            "UpdateDateTime": "2026-04-08T10:03:21.85752Z",
+            "Version": 14,
+            "Permissions": [
+              10000
+            ],
+            "IsAllowAllStore": true,
+            "Stores": "ALL",
+            "DisabledPermission": 0,
+            "ReportPermission": 9223372036854775807
+          },
+          "SupplierId": 7452762466272120832,
+          "Supplier": {
+            "Id": 7452762466272120832,
+            "IsDeleted": false,
+            "IsEnable": true,
+            "IsInternal": false,
+            "DamagedAmount": 100.0,
+            "Code": "123",
+            "Name": "GEMBIRD",
+            "Country": "ES",
+            "ImportTemplateGZip": "",
+            "Version": 7,
+            "CreateDateTime": "2026-04-22T16:57:17.583179Z",
+            "UpdateDateTime": "2026-04-22T16:57:17.583171Z"
+          },
+          "ReceivingNotes": [],
+          "Items": [
+            {
+              "Account": "siglowit",
+              "Id": 7452797551784464403,
+              "IsEditable": false,
+              "DeliveryNoteId": 7452797551784464384,
+              "ProductId": 7452764483938607122,
+              "Type": 0,
+              "IsGift": false,
+              "FinalPurchasePrice": 3.184,
+              "Discount": 0.0,
+              "QuantityReceivable": 42.0,
+              "QuantityReceived": 0.0,
+              "QuantityCorrect": 42.0,
+              "CreateDateTime": "2026-04-22T19:16:42.568487Z",
+              "UpdateDateTime": "2026-04-28T15:48:34.926262Z"
+            },
+            {
+              "Account": "siglowit",
+              "Id": 7452797551784464404,
+              "IsEditable": false,
+              "DeliveryNoteId": 7452797551784464384,
+              "ProductId": 7452764483938607123,
+              "Type": 0,
+              "IsGift": false,
+              "FinalPurchasePrice": 8.064,
+              "Discount": 0.0,
+              "QuantityReceivable": 48.0,
+              "QuantityReceived": 0.0,
+              "QuantityCorrect": 48.0,
+              "CreateDateTime": "2026-04-22T19:16:42.568488Z",
+              "UpdateDateTime": "2026-04-28T15:48:34.926262Z"
+            }
+          ],
+          "NoUpdateItems": false,
+          "CreateDateTime": "2026-04-22T19:16:41.296819Z",
+          "UpdateDateTime": "2026-04-28T15:48:34.926235Z",
+          "AmountNote": 28260.5
+        },
+        {
+          "Id": 7454933921936478208,
+          "Account": "siglowit",
+          "IsNoneNoteMode": false,
+          "IsDeleted": false,
+          "Type": 0,
+          "SerialNumber": "20260428164552",
+          "DeliveryNumber": "1",
+          "State": 8,
+          "IsVerified": false,
+          "EmployeeId": 7444728956127236096,
+          "Employee": {
+            "Id": 7444728956127236096,
+            "JobNumber": "admin",
+            "Name": "admin",
+            "ReportLimitDays": -1,
+            "Password": "[REDACTED]",
+            "IsEnable": true,
+            "IsDeleted": false,
+            "CanUpdate": false,
+            "CreateDateTime": "2026-03-31T12:54:59.480857Z",
+            "UpdateDateTime": "2026-04-08T10:03:21.85752Z",
+            "Version": 14,
+            "Permissions": [
+              10000
+            ],
+            "IsAllowAllStore": true,
+            "Stores": "ALL",
+            "DisabledPermission": 0,
+            "ReportPermission": 9223372036854775807
+          },
+          "ReceivingerId": 7444728956127236096,
+          "Receivinger": {
+            "Id": 7444728956127236096,
+            "JobNumber": "admin",
+            "Name": "admin",
+            "ReportLimitDays": -1,
+            "Password": "[REDACTED]",
+            "IsEnable": true,
+            "IsDeleted": false,
+            "CanUpdate": false,
+            "CreateDateTime": "2026-03-31T12:54:59.480857Z",
+            "UpdateDateTime": "2026-04-08T10:03:21.85752Z",
+            "Version": 14,
+            "Permissions": [
+              10000
+            ],
+            "IsAllowAllStore": true,
+            "Stores": "ALL",
+            "DisabledPermission": 0,
+            "ReportPermission": 9223372036854775807
+          },
+          "SupplierId": 7447767441975525376,
+          "Supplier": {
+            "Id": 7447767441975525376,
+            "IsDeleted": false,
+            "IsEnable": true,
+            "IsInternal": false,
+            "DamagedAmount": 100.0,
+            "Code": "666",
+            "Name": "Mapam",
+            "Country": "IT",
+            "ImportTemplateGZip": "",
+            "Version": 6,
+            "CreateDateTime": "2026-04-08T22:08:50.925286Z",
+            "UpdateDateTime": "2026-04-08T22:08:50.925285Z"
+          },
+          "ReceivingNotes": [
+            {
+              "Id": 7454219139787485184,
+              "State": 1,
+              "DeliveryNoteId": 7454933921936478208,
+              "EmployeeId": 7444728956127236096,
+              "Employee": {
+                "Id": 7444728956127236096,
+                "JobNumber": "admin",
+                "Name": "admin",
+                "ReportLimitDays": -1,
+                "Password": "[REDACTED]",
+                "IsEnable": true,
+                "IsDeleted": false,
+                "CanUpdate": false,
+                "CreateDateTime": "2026-03-31T12:54:59.480857Z",
+                "UpdateDateTime": "2026-04-08T10:03:21.85752Z",
+                "Version": 14,
+                "Permissions": [
+                  10000
+                ],
+                "IsAllowAllStore": true,
+                "Stores": "ALL",
+                "DisabledPermission": 0,
+                "ReportPermission": 9223372036854775807
+              },
+              "Items": [
+                {
+                  "InputType": 0,
+                  "Id": 7454268936938549248,
+                  "ReceivingNoteId": 7454219139787485184,
+                  "State": 0,
+                  "Barcode": "6970597464650",
+                  "ProductId": 7454232921334882534,
+                  "CreateDateTime": "2026-04-30T08:01:19Z",
+                  "FinalPurchasePrice": 0.859,
+                  "Quantity": 60.0
+                },
+                {
+                  "InputType": 0,
+                  "Id": 7454268984652951552,
+                  "ReceivingNoteId": 7454219139787485184,
+                  "State": 0,
+                  "Barcode": "6970597464667",
+                  "ProductId": 7454232921334882535,
+                  "CreateDateTime": "2026-04-30T08:01:31Z",
+                  "FinalPurchasePrice": 1.066,
+                  "Quantity": 60.0
+                }
+              ],
+              "CreateDateTime": "2026-04-28T16:49:36Z",
+              "UpdateDateTime": "2026-05-04T09:29:19.847838Z"
+            }
+          ],
+          "Items": [
+            {
+              "Account": "siglowit",
+              "Id": 7454933921936478209,
+              "IsEditable": false,
+              "DeliveryNoteId": 7454933921936478208,
+              "ProductId": 7454232921330688274,
+              "Type": 0,
+              "IsGift": false,
+              "FinalPurchasePrice": 0.293,
+              "Discount": 0.68,
+              "QuantityReceivable": 160.0,
+              "QuantityReceived": 0.0,
+              "QuantityCorrect": 0.0,
+              "CreateDateTime": "2026-04-28T16:45:52.985342Z",
+              "UpdateDateTime": "2026-04-28T16:48:07.245803Z"
+            },
+            {
+              "Account": "siglowit",
+              "Id": 7454933921936478210,
+              "IsEditable": false,
+              "DeliveryNoteId": 7454933921936478208,
+              "ProductId": 7454232921330688312,
+              "Type": 0,
+              "IsGift": false,
+              "FinalPurchasePrice": 0.293,
+              "Discount": 0.68,
+              "QuantityReceivable": 160.0,
+              "QuantityReceived": 0.0,
+              "QuantityCorrect": 0.0,
+              "CreateDateTime": "2026-04-28T16:45:52.985344Z",
+              "UpdateDateTime": "2026-04-28T16:48:07.245804Z"
+            }
+          ],
+          "NoUpdateItems": false,
+          "CreateDateTime": "2026-04-28T16:45:52.200389Z",
+          "UpdateDateTime": "2026-04-28T16:48:07.245797Z",
+          "Remark": "ordine del impianto",
+          "AmountNote": 30218.67,
+          "ShippingCost": 413.0
+        }
+      ]
+    },
+    "body_field_summary": {
+      "Info": {
+        "Level": "int",
+        "IsSuccess": "bool",
+        "HasWarning": "bool",
+        "Details": []
+      },
+      "Data": [
+        {
+          "Id": "int",
+          "Account": "str",
+          "IsNoneNoteMode": "bool",
+          "IsDeleted": "bool",
+          "Type": "int",
+          "SerialNumber": "str",
+          "DeliveryNumber": "str",
+          "State": "int",
+          "IsVerified": "bool",
+          "EmployeeId": "int",
+          "Employee": {
+            "Id": "int",
+            "JobNumber": "str",
+            "Name": "str",
+            "ReportLimitDays": "int",
+            "Password": "[REDACTED]",
+            "IsEnable": "bool",
+            "IsDeleted": "bool",
+            "CanUpdate": "bool",
+            "CreateDateTime": "str",
+            "UpdateDateTime": "str",
+            "Version": "int",
+            "Permissions": [
+              "…"
+            ],
+            "IsAllowAllStore": "bool",
+            "Stores": "str",
+            "DisabledPermission": "int",
+            "ReportPermission": "int"
+          },
+          "ReceivingerId": "int",
+          "Receivinger": {
+            "Id": "int",
+            "JobNumber": "str",
+            "Name": "str",
+            "ReportLimitDays": "int",
+            "Password": "[REDACTED]",
+            "IsEnable": "bool",
+            "IsDeleted": "bool",
+            "CanUpdate": "bool",
+            "CreateDateTime": "str",
+            "UpdateDateTime": "str",
+            "Version": "int",
+            "Permissions": [
+              "…"
+            ],
+            "IsAllowAllStore": "bool",
+            "Stores": "str",
+            "DisabledPermission": "int",
+            "ReportPermission": "int"
+          },
+          "ReviewerId": "int",
+          "Reviewer": {
+            "Id": "int",
+            "JobNumber": "str",
+            "Name": "str",
+            "ReportLimitDays": "int",
+            "Password": "[REDACTED]",
+            "IsEnable": "bool",
+            "IsDeleted": "bool",
+            "CanUpdate": "bool",
+            "CreateDateTime": "str",
+            "UpdateDateTime": "str",
+            "Version": "int",
+            "Permissions": [
+              "…"
+            ],
+            "IsAllowAllStore": "bool",
+            "Stores": "str",
+            "DisabledPermission": "int",
+            "ReportPermission": "int"
+          },
+          "SupplierId": "int",
+          "Supplier": {
+            "Id": "int",
+            "IsDeleted": "bool",
+            "IsEnable": "bool",
+            "IsInternal": "bool",
+            "DamagedAmount": "float",
+            "Code": "str",
+            "Name": "str",
+            "Country": "str",
+            "ImportTemplateGZip": "str",
+            "Version": "int",
+            "CreateDateTime": "str",
+            "UpdateDateTime": "str"
+          },
+          "ReceivingNotes": [],
+          "Items": [
+            {
+              "Account": "…",
+              "Id": "…",
+              "IsEditable": "…",
+              "DeliveryNoteId": "…",
+              "ProductId": "…",
+              "Type": "…",
+              "IsGift": "…",
+              "FinalPurchasePrice": "…",
+              "Discount": "…",
+              "QuantityReceivable": "…",
+              "QuantityReceived": "…",
+              "QuantityCorrect": "…",
+              "CreateDateTime": "…",
+              "UpdateDateTime": "…"
+            }
+          ],
+          "NoUpdateItems": "bool",
+          "CreateDateTime": "str",
+          "UpdateDateTime": "str",
+          "AmountNote": "float"
+        }
+      ]
+    }
+  },
+  "notes": [
+    "Password fields redacted; DeviceID redacted",
+    "Raw SAZ not committed",
+    "Live replay forbidden until signature material fully verified"
+  ]
+}

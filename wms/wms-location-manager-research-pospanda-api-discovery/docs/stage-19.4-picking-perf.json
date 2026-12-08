@@ -1,0 +1,8 @@
+{
+  "heapUsedMB": 10,
+  "rssMB": 90,
+  "scan_location_p95_ms": 0.35,
+  "scan_product_p95_ms": 0.3,
+  "confirm_qty_p95_ms": 0.39,
+  "task_detail_p95_ms": 0.25
+}

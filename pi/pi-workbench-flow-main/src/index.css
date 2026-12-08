@@ -1,0 +1,51 @@
+@import "tailwindcss";
+
+@layer base {
+  html {
+    font-size: 18px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #f1f5f9;
+    color: #0f172a;
+    line-height: 1.55;
+  }
+
+  #root {
+    min-height: 100vh;
+  }
+}
+
+@layer components {
+  .card-btn {
+    @apply inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors;
+  }
+
+  .ui-table {
+    @apply min-w-full text-sm;
+  }
+
+  .ui-table thead {
+    @apply sticky top-0 z-10 bg-slate-50 text-left text-slate-600 shadow-sm;
+  }
+
+  .ui-table th {
+    @apply border-b px-3 py-2.5 font-medium;
+  }
+
+  .ui-table td {
+    @apply px-3 py-2.5;
+  }
+
+  .ui-input {
+    @apply rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm;
+  }
+
+  .ui-chip {
+    @apply rounded-full px-3.5 py-1.5 text-sm font-medium transition;
+  }
+}

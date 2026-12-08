@@ -1,0 +1,206 @@
+{
+  "source": "captured request/response",
+  "saz": "POSPanda_Full_API.saz",
+  "session_id": "0006",
+  "evidence": "captured request + captured response",
+  "request": {
+    "method": "POST",
+    "path": "/Stage/Api/User/V2/SignIn",
+    "host": "[HOST execute-api.eu-west-3.amazonaws.com Stage]",
+    "headers_redacted": {
+      "Host": "2bqf4t7z02.execute-api.eu-west-3.amazonaws.com",
+      "User-Agent": "PandaApp RestSharp/112.1.0.0",
+      "Data-Signature": "[REDACTED]",
+      "Accept": "application/json, text/json, text/x-json, text/javascript, application/xml, text/xml",
+      "Accept-Encoding": "gzip, deflate, br",
+      "Content-Type": "application/json; charset=utf-8",
+      "Content-Length": "538"
+    },
+    "body_redacted": {
+      "Data": {
+        "Item": {
+          "Account": "siglowit",
+          "JobNumber": "admin",
+          "IsSuccess": false,
+          "AppVersion": "1.8.6.1",
+          "ClientAppId": "siglowit-Backstage-[REDACTED_UUID]",
+          "AppType": 2,
+          "DeviceType": 1,
+          "Platform": "x64-based PC",
+          "DeviceManufacturer": "Micro-Star International Co., Ltd.",
+          "DeviceModel": "MS-7D88",
+          "DeviceID": "[REDACTED]",
+          "DeviceVersion": "Microsoft Windows NT 10.0.26200.0",
+          "DeviceName": "DESKTOP-P49E5BM"
+        }
+      },
+      "Account": "siglowit",
+      "JobNumber": "admin",
+      "UseClientAppKey": "[REDACTED]",
+      "AppType": 2,
+      "Version": "1.8.6.1"
+    },
+    "body_field_summary": {
+      "Data": {
+        "Item": {
+          "Account": "str",
+          "JobNumber": "str",
+          "IsSuccess": "bool",
+          "AppVersion": "str",
+          "ClientAppId": "str",
+          "AppType": "int",
+          "DeviceType": "int",
+          "Platform": "str",
+          "DeviceManufacturer": "str",
+          "DeviceModel": "str",
+          "DeviceID": "[REDACTED]",
+          "DeviceVersion": "str",
+          "DeviceName": "str"
+        }
+      },
+      "Account": "str",
+      "JobNumber": "str",
+      "UseClientAppKey": "[REDACTED]",
+      "AppType": "int",
+      "Version": "str"
+    },
+    "data_signature_length": "[REDACTED]"
+  },
+  "response": {
+    "status_line": "HTTP/1.1 200 OK",
+    "content_encoding": "gzip",
+    "body_redacted": {
+      "Info": {
+        "Level": 0,
+        "IsSuccess": true,
+        "HasWarning": false,
+        "Details": []
+      },
+      "Data": {
+        "ErrorCode": 0,
+        "Employee": {
+          "Id": 7444728956127236096,
+          "JobNumber": "admin",
+          "Name": "admin",
+          "ReportLimitDays": -1,
+          "Password": "[REDACTED]",
+          "IsEnable": true,
+          "IsDeleted": false,
+          "CanUpdate": false,
+          "CreateDateTime": "2026-03-31T12:54:59.480857Z",
+          "UpdateDateTime": "2026-04-08T10:03:21.85752Z",
+          "Version": 14,
+          "Permissions": [
+            10000
+          ],
+          "IsAllowAllStore": true,
+          "Stores": "ALL",
+          "DisabledPermission": 0,
+          "ReportPermission": 9223372036854775807
+        },
+        "Users": [
+          {
+            "Id": 7444728948774621184,
+            "StoreCode": 1647,
+            "Type": 2,
+            "Account": "siglowit",
+            "CultureCode": "it-IT",
+            "RegionCode": "IT",
+            "Code": "",
+            "UseParentCampanyInfo": false,
+            "UseSchema": false,
+            "UseChildPrice": false,
+            "Password": "[REDACTED]",
+            "IsEnable": true,
+            "DatabaseName": "siglowit",
+            "IsCancelled": false,
+            "RegisterKey": "[REDACTED]",
+            "CreateDateTime": "2026-03-31T12:54:57.746459Z",
+            "UpdateDateTime": "2026-04-04T14:03:35.551834Z",
+            "ExpiredDateTime": "2036-03-31T12:54:57.742023Z"
+          }
+        ],
+        "Stores": [
+          {
+            "IsParent": false,
+            "Account": "siglowit",
+            "Id": 7444728948774621184,
+            "IsEnable": true,
+            "IsDeleted": false,
+            "CreateDateTime": "2026-03-31T12:54:59.649966Z",
+            "UpdateDateTime": "2026-03-31T12:54:59.649966Z"
+          }
+        ]
+      }
+    },
+    "body_field_summary": {
+      "Info": {
+        "Level": "int",
+        "IsSuccess": "bool",
+        "HasWarning": "bool",
+        "Details": []
+      },
+      "Data": {
+        "ErrorCode": "int",
+        "Employee": {
+          "Id": "int",
+          "JobNumber": "str",
+          "Name": "str",
+          "ReportLimitDays": "int",
+          "Password": "[REDACTED]",
+          "IsEnable": "bool",
+          "IsDeleted": "bool",
+          "CanUpdate": "bool",
+          "CreateDateTime": "str",
+          "UpdateDateTime": "str",
+          "Version": "int",
+          "Permissions": [
+            "int"
+          ],
+          "IsAllowAllStore": "bool",
+          "Stores": "str",
+          "DisabledPermission": "int",
+          "ReportPermission": "int"
+        },
+        "Users": [
+          {
+            "Id": "int",
+            "StoreCode": "int",
+            "Type": "int",
+            "Account": "str",
+            "CultureCode": "str",
+            "RegionCode": "str",
+            "Code": "str",
+            "UseParentCampanyInfo": "bool",
+            "UseSchema": "bool",
+            "UseChildPrice": "bool",
+            "Password": "[REDACTED]",
+            "IsEnable": "bool",
+            "DatabaseName": "str",
+            "IsCancelled": "bool",
+            "RegisterKey": "[REDACTED]",
+            "CreateDateTime": "str",
+            "UpdateDateTime": "str",
+            "ExpiredDateTime": "str"
+          }
+        ],
+        "Stores": [
+          {
+            "IsParent": "bool",
+            "Account": "str",
+            "Id": "int",
+            "IsEnable": "bool",
+            "IsDeleted": "bool",
+            "CreateDateTime": "str",
+            "UpdateDateTime": "str"
+          }
+        ]
+      }
+    }
+  },
+  "notes": [
+    "Password fields redacted; DeviceID redacted",
+    "Raw SAZ not committed",
+    "Live replay forbidden until signature material fully verified"
+  ]
+}

@@ -1,0 +1,220 @@
+{
+  "stage": "18.2",
+  "dbPath": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\wms-audit-1m-CeuL0f\\audit-1m.sqlite",
+  "seed": {
+    "transactions": 1000000,
+    "products": 100000,
+    "jobs": 10000,
+    "links": 100000,
+    "events": 100000,
+    "eventsNote": "seeded 100k (target suggestion 500k); indexes exercised",
+    "writebacks": 50000,
+    "anomalies": 100000,
+    "productsMs": 338.08,
+    "transactionsMs": 161212.5,
+    "integrationMs": 4631.28
+  },
+  "memory": {
+    "start": {
+      "heapUsedMb": 9.69,
+      "rssMb": 81.93
+    },
+    "afterCsv": {
+      "heapUsedMb": 17.86,
+      "rssMb": 128.84
+    },
+    "beforeCsv": {
+      "heapUsedMb": 13.48,
+      "rssMb": 129.18
+    }
+  },
+  "keyset": {
+    "firstPage": {
+      "p50": 0.41,
+      "p95": 1.52,
+      "samples": [
+        1.5223000000114553,
+        0.4103999999933876,
+        0.3090999999840278,
+        0.7693000000144821,
+        0.3473999999987427
+      ]
+    },
+    "next100Pages": {
+      "p50": 2.04,
+      "p95": 3.75,
+      "pages": 100
+    },
+    "deepCursor": {
+      "p50": 2.16,
+      "p95": 2.87,
+      "samples": [
+        2.870200000004843,
+        2.613100000016857,
+        2.0970000000088476,
+        2.121599999984028,
+        2.161599999992177
+      ]
+    }
+  },
+  "filters": {
+    "byRef": {
+      "p50": 0.44,
+      "p95": 1.92,
+      "samples": [0.29, 0.41, 0.44, 0.51, 1.92],
+      "note": "Re-measured after product_id resolve (scripts/perf-exact-ref-barcode.ts on 1M txns)"
+    },
+    "byBarcode": {
+      "p50": 0.4,
+      "p95": 0.56,
+      "samples": [0.26, 0.34, 0.4, 0.45, 0.56],
+      "note": "Re-measured after product_id resolve (scripts/perf-exact-ref-barcode.ts on 1M txns)"
+    },
+    "byCorr": {
+      "p50": 0.15,
+      "p95": 0.23,
+      "samples": [
+        0.22800000000279397,
+        0.18020000000251457,
+        0.14979999998467974,
+        0.14350000000558794,
+        0.14690000002156012
+      ]
+    },
+    "byErpExact": {
+      "p50": 0.02,
+      "p95": 0.07,
+      "samples": [
+        0.07490000000689179,
+        0.0239000000001397,
+        0.019499999994877726,
+        0.045799999992595986,
+        0.021399999997811392
+      ]
+    }
+  },
+  "timeline": {
+    "page1_100kRel": {
+      "p50": 2.96,
+      "p95": 5.63,
+      "samples": [
+        5.625400000018999,
+        2.9627000000036787,
+        3.1261999999987893,
+        2.8932999999960884,
+        2.855299999995623
+      ]
+    },
+    "deepPage_10kOffsetEquiv": {
+      "p50": 4.73,
+      "p95": 5.01,
+      "samples": [
+        5.011800000007497,
+        4.769800000009127,
+        4.549499999993714,
+        4.293000000005122,
+        4.7264999999897555
+      ]
+    }
+  },
+  "anomalies": {
+    "criticalOpen": {
+      "p50": 18.39,
+      "p95": 20.26,
+      "samples": [
+        20.255100000009406,
+        18.003900000010617,
+        18.768600000010338,
+        18.045699999987846,
+        18.387799999996787
+      ]
+    },
+    "byType": {
+      "p50": 70.09,
+      "p95": 76.72,
+      "samples": [
+        67.83860000001732,
+        70.08770000000368,
+        67.99739999999292,
+        73.49179999998887,
+        76.71799999999348
+      ]
+    }
+  },
+  "integration": {
+    "erpRef": {
+      "p50": 0.04,
+      "p95": 0.19,
+      "samples": [
+        0.1862000000255648,
+        0.046000000002095476,
+        0.04019999998854473,
+        0.035300000017741695,
+        0.035100000008242205
+      ]
+    },
+    "wmsToErp": {
+      "p50": 0.24,
+      "p95": 1.14,
+      "samples": [
+        1.1387999999860767,
+        0.2698999999847729,
+        0.23560000001452863,
+        0.22550000000046566,
+        0.23099999999976717
+      ]
+    }
+  },
+  "csv": {
+    "rows": 1099990,
+    "bytes": 173019909,
+    "fileSizeMb": 165,
+    "ms": 28558.46,
+    "path": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\wms-audit-1m-CeuL0f\\txns.csv"
+  },
+  "scan": {
+    "batches": 5,
+    "batchMs": 418.95,
+    "cancelSupported": true,
+    "lastStatus": "running",
+    "done": false
+  },
+  "explain": {
+    "keyset": [
+      {
+        "id": 4,
+        "parent": 0,
+        "notused": 209,
+        "detail": "SCAN t USING COVERING INDEX ix_inventory_transactions_created"
+      }
+    ],
+    "erp": [
+      {
+        "id": 2,
+        "parent": 0,
+        "notused": 53,
+        "detail": "SEARCH external_entity_links USING COVERING INDEX ix_external_links_ref (external_ref=?)"
+      }
+    ],
+    "anomaly": [
+      {
+        "id": 4,
+        "parent": 0,
+        "notused": 53,
+        "detail": "SEARCH audit_anomalies USING COVERING INDEX ix_audit_anomalies_status_sev (status=? AND severity=?)"
+      },
+      {
+        "id": 26,
+        "parent": 0,
+        "notused": 0,
+        "detail": "USE TEMP B-TREE FOR LAST TERM OF ORDER BY"
+      }
+    ]
+  },
+  "targets": {
+    "listP50": 100,
+    "listP95": 300,
+    "exactP95": 250,
+    "timeline100kP95": 500
+  }
+}

@@ -1,0 +1,4 @@
+warehouse_code,product_reference,product_barcode,picking_location_code,storage_location_codes,minimum_qty,maximum_qty,safety_qty,target_qty,units_per_case,notes
+SETTIMO,SKU-001,,A-01-01-01,"B-01-01-01;B-01-01-02",50,200,50,200,20,示例：一品一主配货位；满仓200；低于50触发；仓储可多板夹用分号分隔
+SETTIMO,SKU-002,,A-01-01-02,B-01-02-01,30,120,30,120,12,
+SETTIMO,SKU-003,,A-01-01-03,B-01-03-01,20,80,20,80,10,先只填常动SKU

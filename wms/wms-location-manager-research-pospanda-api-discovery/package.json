@@ -1,0 +1,140 @@
+{
+  "name": "wms-location-manager",
+  "private": true,
+  "version": "1.0.0-rc.1",
+  "description": "Warehouse location management module (Electron + React + TypeScript + SQLite)",
+  "author": "SIGLOW",
+  "type": "module",
+  "main": "dist-electron/main.js",
+  "scripts": {
+    "dev": "vite",
+    "dev:desktop": "npm run build:electron && npm run rebuild:electron && concurrently -k \"vite\" \"wait-on http://127.0.0.1:5173 && cross-env VITE_DEV_SERVER_URL=http://127.0.0.1:5173 WMS_ENV=development electron .\"",
+    "build": "npm run typecheck && node scripts/inject-build-info.mjs && vite build && npm run build:electron",
+    "build:electron": "node scripts/inject-build-info.mjs && node scripts/build-electron.mjs",
+    "rebuild:electron": "electron-rebuild -f -w better-sqlite3",
+    "rebuild:node": "npm rebuild better-sqlite3",
+    "typecheck": "tsc --noEmit --pretty false",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:perf:stocktake-quick": "tsx scripts/perf-stocktake-quick.ts",
+    "test:perf:product-location-labels": "tsx scripts/perf-product-location-labels.ts",
+    "test:perf:product-location-labels-10k": "node --expose-gc ./node_modules/tsx/dist/cli.mjs scripts/perf-product-location-labels-10k.ts",
+    "test:perf:inventory-audit-100k": "node --expose-gc ./node_modules/tsx/dist/cli.mjs scripts/perf-inventory-audit-100k.ts",
+    "test:perf:inventory-audit-1m": "node --expose-gc ./node_modules/tsx/dist/cli.mjs scripts/perf-inventory-audit-1m.ts",
+    "test:perf:quick-count-memory": "node --expose-gc ./node_modules/tsx/dist/cli.mjs scripts/perf-quick-count-memory.ts",
+    "test:perf:erp-folder-csv": "tsx scripts/perf-erp-folder-csv.ts",
+    "test:perf:erp-folder-csv-100k": "tsx scripts/perf-erp-folder-csv-100k.ts",
+    "test:perf:allocation": "tsx scripts/perf-allocation.ts",
+    "test:perf:routing": "tsx scripts/perf-routing.ts",
+    "test:perf:picking": "tsx scripts/perf-picking.ts",
+    "test:perf:wave-picking": "tsx scripts/perf-wave-picking.ts",
+    "test:perf:reallocation": "tsx scripts/perf-reallocation.ts",
+    "test:perf:shipment": "tsx scripts/perf-shipment.ts",
+    "test:perf:cycle-counting-20.5": "node --expose-gc ./node_modules/tsx/dist/cli.mjs scripts/perf-cycle-counting-20.5.ts",
+    "migrate:check": "tsx scripts/migrate-check.ts",
+    "seed:demo": "tsx scripts/seed-demo.ts",
+    "release:acceptance": "tsx scripts/release-1.0-acceptance.ts",
+    "release:backup": "tsx scripts/release-db-backup-restore.ts",
+    "release:security-scan": "tsx scripts/release-security-scan.ts",
+    "release:i18n-scan": "tsx scripts/release-i18n-scan.ts",
+    "pack": "npm run build && npm run rebuild:electron && electron-builder --dir",
+    "dist": "npm run build && npm run rebuild:electron && electron-builder --win",
+    "dist:win": "npm run dist",
+    "dist:rc": "npm run build && npm run rebuild:electron && electron-builder --win --x64"
+  },
+  "build": {
+    "appId": "com.siglow.wms",
+    "productName": "SIGLOW WMS",
+    "executableName": "SIGLOW WMS",
+    "copyright": "Copyright © SIGLOW",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**/*",
+      "dist-electron/**/*",
+      "package.json"
+    ],
+    "asar": true,
+    "asarUnpack": [
+      "**/*.node",
+      "**/better-sqlite3/**"
+    ],
+    "extraMetadata": {
+      "main": "dist-electron/main.js"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "SIGLOW-WMS-${version}-${os}-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "SIGLOW WMS"
+    },
+    "portable": {
+      "artifactName": "SIGLOW-WMS-${version}-portable-${arch}.${ext}"
+    }
+  },
+  "dependencies": {
+    "archiver": "^8.0.0",
+    "better-sqlite3": "^12.11.1",
+    "csv-parse": "^7.0.1",
+    "exceljs": "^4.4.0",
+    "jsbarcode": "^3.12.3",
+    "pdf-lib": "^1.17.1",
+    "qrcode": "^1.5.4",
+    "react": "^19.2.6",
+    "react-dom": "^19.2.6",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "@electron/rebuild": "^4.2.0",
+    "@eslint/js": "^9.39.1",
+    "@testing-library/react": "^16.3.0",
+    "@testing-library/user-event": "^14.6.1",
+    "@types/archiver": "^8.0.0",
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/exceljs": "^0.5.3",
+    "@types/jsbarcode": "^3.11.4",
+    "@types/jsdom": "^28.0.3",
+    "@types/node": "^24.12.3",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^5.1.1",
+    "concurrently": "^9.2.1",
+    "cross-env": "^7.0.3",
+    "electron": "^35.7.5",
+    "electron-builder": "^26.0.12",
+    "esbuild": "^0.25.12",
+    "eslint": "^9.39.1",
+    "eslint-plugin-react-hooks": "^7.0.1",
+    "eslint-plugin-react-refresh": "^0.4.24",
+    "globals": "^16.5.0",
+    "jsdom": "^26.1.0",
+    "tsx": "^4.20.6",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.48.0",
+    "vite": "^7.2.4",
+    "vitest": "^4.1.10",
+    "wait-on": "^8.0.5"
+  }
+}

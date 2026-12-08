@@ -1,0 +1,20 @@
+{
+  "checkedAt": "2026-08-01T21:41:21.077Z",
+  "relationCount": 1,
+  "totalQuantity": 55,
+  "agingRemainingTotal": 55,
+  "unknownSourceCount": 0,
+  "unknownSourceTypes": [],
+  "activeReservations": 0,
+  "activeReservationQty": 0,
+  "ledgerDeltaTotal": 55,
+  "ledgerDeltaVsOnHand": 0,
+  "perRelationLedgerMismatch": 0,
+  "negativeStock": 0,
+  "orphanRelations": 0,
+  "orphanLayers": 0,
+  "orphanReservations": 0,
+  "revisionAnomalies": 0,
+  "stockMismatchLastTx": 0,
+  "pass": true
+}

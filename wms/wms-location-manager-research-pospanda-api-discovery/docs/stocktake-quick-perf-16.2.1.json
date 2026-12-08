@@ -1,0 +1,401 @@
+{
+  "stage": "16.2.1",
+  "seed": 20260719,
+  "productCount": 20000,
+  "entryCount": 100000,
+  "machine": {
+    "platform": "win32",
+    "arch": "x64",
+    "node": "v22.22.0",
+    "cpus": 20,
+    "cpuModel": "Intel(R) Core(TM) i5-14600KF",
+    "totalMemGb": 31.84
+  },
+  "sqlite": {
+    "journal_mode": "WAL",
+    "foreign_keys": "ON",
+    "busy_timeout_ms": 5000
+  },
+  "dbPath": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\wms-qc-perf-uCLV8Z\\perf.sqlite",
+  "seedProductsMs": 175,
+  "productDistribution": {
+    "unscanned": 2000,
+    "match": 4000,
+    "surplus": 2000,
+    "shortage": 2000,
+    "fillerScanned": 8000,
+    "unexpected": 1000,
+    "noStockUnscanned": 1000
+  },
+  "start": {
+    "inventoryReadMs": 34.05,
+    "productGroupMs": 6.21,
+    "sortAndSha256Ms": 27.88,
+    "snapshotWriteAndTxnMs": 254.48,
+    "snapshotProductCount": 18000
+  },
+  "seedEntriesMs": 692,
+  "entryDistribution": {
+    "total": 100000,
+    "voided": 3550,
+    "heavyExtraEntries": 20000,
+    "heavyIdx": 2500
+  },
+  "overviewMs": 208.2,
+  "correctness": {
+    "entryCount": 100000,
+    "voidedCount": 3550,
+    "heavyBarcodeAccumulated": 20045,
+    "matchCount": 4032,
+    "surplusCount": 9713,
+    "shortageCount": 2255,
+    "unscannedCount": 2000,
+    "unexpectedCount": 1000,
+    "changedCount": 0,
+    "needsReviewCount": 14968,
+    "productCount": 19000
+  },
+  "scan_1k": {
+    "totalMs": 199.14,
+    "avgMs": 0.1991,
+    "p50Ms": 0.1269,
+    "p95Ms": 0.2079,
+    "p99Ms": 1.4085
+  },
+  "scan_single": {
+    "p50Ms": 0.1269,
+    "p95Ms": 0.2079,
+    "p99Ms": 1.4085,
+    "sampleSize": 1000
+  },
+  "scan_same_barcode_10k": {
+    "totalMs": 25626.98,
+    "avgMs": 2.5627,
+    "finalAccumulated": 30045,
+    "entryCountForProduct": 30001
+  },
+  "entriesPagination": [
+    {
+      "label": "first",
+      "serviceMs": 15.7,
+      "rows": 100,
+      "totalRows": 111001,
+      "page": 1,
+      "pageCount": 1111
+    },
+    {
+      "label": "middle",
+      "serviceMs": 101.64,
+      "rows": 100,
+      "totalRows": 111001,
+      "page": 556,
+      "pageCount": 1111
+    },
+    {
+      "label": "last",
+      "serviceMs": 176.29,
+      "rows": 1,
+      "totalRows": 111001,
+      "page": 1111,
+      "pageCount": 1111
+    },
+    {
+      "label": "barcode",
+      "serviceMs": 8.89,
+      "rows": 100,
+      "totalRows": 30001,
+      "page": 1,
+      "pageCount": 301
+    },
+    {
+      "label": "reference",
+      "serviceMs": 5.77,
+      "rows": 100,
+      "totalRows": 30001,
+      "page": 1,
+      "pageCount": 301
+    },
+    {
+      "label": "time_range",
+      "serviceMs": 36.15,
+      "rows": 100,
+      "totalRows": 39284,
+      "page": 1,
+      "pageCount": 393
+    },
+    {
+      "label": "active",
+      "serviceMs": 91.25,
+      "rows": 100,
+      "totalRows": 107451,
+      "page": 1,
+      "pageCount": 1075
+    },
+    {
+      "label": "voided",
+      "serviceMs": 13.71,
+      "rows": 100,
+      "totalRows": 3550,
+      "page": 1,
+      "pageCount": 36
+    },
+    {
+      "label": "combo",
+      "serviceMs": 105.15,
+      "rows": 15,
+      "totalRows": 15,
+      "page": 1,
+      "pageCount": 1
+    }
+  ],
+  "entriesPaginationSplit": {
+    "firstPageCountMs": 9.72,
+    "firstPageRowsMs": 1.06,
+    "count": 111001
+  },
+  "summaryFilters": {
+    "all": {
+      "filteredTotal": 19000,
+      "firstPageMs": 430.48,
+      "midPageMs": 400.01,
+      "totalMs": 830.49,
+      "firstRows": 100,
+      "midRows": 100
+    },
+    "scanned": {
+      "filteredTotal": 17000,
+      "firstPageMs": 409.31,
+      "midPageMs": 398.53,
+      "totalMs": 807.83,
+      "firstRows": 100,
+      "midRows": 100
+    },
+    "unscanned": {
+      "filteredTotal": 2000,
+      "firstPageMs": 432.7,
+      "midPageMs": 401.71,
+      "totalMs": 834.41,
+      "firstRows": 100,
+      "midRows": 100
+    },
+    "match": {
+      "filteredTotal": 4032,
+      "firstPageMs": 395.62,
+      "midPageMs": 383.22,
+      "totalMs": 778.83,
+      "firstRows": 100,
+      "midRows": 100
+    },
+    "surplus": {
+      "filteredTotal": 9713,
+      "firstPageMs": 395.45,
+      "midPageMs": 395.31,
+      "totalMs": 790.76,
+      "firstRows": 100,
+      "midRows": 100
+    },
+    "shortage": {
+      "filteredTotal": 2255,
+      "firstPageMs": 390.26,
+      "midPageMs": 436.98,
+      "totalMs": 827.24,
+      "firstRows": 100,
+      "midRows": 100
+    },
+    "unexpected": {
+      "filteredTotal": 1000,
+      "firstPageMs": 393.74,
+      "midPageMs": 402.19,
+      "totalMs": 795.93,
+      "firstRows": 100,
+      "midRows": 100
+    },
+    "changed_during_count": {
+      "filteredTotal": 0,
+      "firstPageMs": 402.29,
+      "midPageMs": 416.41,
+      "totalMs": 818.7,
+      "firstRows": 0,
+      "midRows": 0
+    },
+    "needs_review": {
+      "filteredTotal": 14968,
+      "firstPageMs": 398.47,
+      "midPageMs": 396.51,
+      "totalMs": 794.98,
+      "firstRows": 100,
+      "midRows": 100
+    }
+  },
+  "reviewTokens": {
+    "review0": {
+      "label": "changes_0",
+      "changeN": 0,
+      "liveReadMs": 54.95,
+      "tokenRecomputeAndCompareMs": 91.7,
+      "enterReviewPlusOverviewMs": 838.47,
+      "changedDetected": 0,
+      "overviewChangedCount": 0
+    },
+    "review100": {
+      "label": "changes_100",
+      "changeN": 100,
+      "liveReadMs": 49.01,
+      "tokenRecomputeAndCompareMs": 95.25,
+      "enterReviewPlusOverviewMs": 834.88,
+      "changedDetected": 100,
+      "overviewChangedCount": 100
+    },
+    "review2000": {
+      "label": "changes_2000",
+      "changeN": 2000,
+      "liveReadMs": 53.95,
+      "tokenRecomputeAndCompareMs": 88.35,
+      "enterReviewPlusOverviewMs": 816.97,
+      "changedDetected": 2100,
+      "overviewChangedCount": 2100
+    }
+  },
+  "explainQueryPlan": [
+    {
+      "sql": "SELECT e.* FROM stocktake_quick_entries e\n       WHERE e.stocktake_order_id = ?\n       ORDER BY e.scanned_at DESC, e.id DESC LIMIT 100 OFFSET 0",
+      "details": [
+        "SEARCH e USING INDEX ix_stocktake_quick_entries_scanned (stocktake_order_id=?)",
+        "USE TEMP B-TREE FOR LAST TERM OF ORDER BY"
+      ],
+      "usesIndex": true,
+      "scan": false,
+      "tempBTree": true
+    },
+    {
+      "sql": "SELECT product_id, COALESCE(SUM(quantity), 0) AS q\n       FROM stocktake_quick_entries\n       WHERE stocktake_order_id = ? AND voided_at IS NULL\n       GROUP BY product_id",
+      "details": [
+        "SEARCH stocktake_quick_entries USING INDEX ix_stocktake_quick_entries_order_product_active (stocktake_order_id=?)"
+      ],
+      "usesIndex": true,
+      "scan": false,
+      "tempBTree": false
+    },
+    {
+      "sql": "SELECT COALESCE(SUM(quantity), 0) AS q FROM stocktake_quick_entries\n       WHERE stocktake_order_id = ? AND product_id = ? AND voided_at IS NULL",
+      "details": [
+        "SEARCH stocktake_quick_entries USING INDEX ix_stocktake_quick_entries_order_product_active (stocktake_order_id=? AND product_id=?)"
+      ],
+      "usesIndex": true,
+      "scan": false,
+      "tempBTree": false
+    },
+    {
+      "sql": "SELECT e.* FROM stocktake_quick_entries e\n       WHERE e.stocktake_order_id = ? AND e.barcode = ?\n       ORDER BY e.scanned_at DESC LIMIT 100",
+      "details": [
+        "SEARCH e USING INDEX ix_stocktake_quick_entries_scanned (stocktake_order_id=?)"
+      ],
+      "usesIndex": true,
+      "scan": false,
+      "tempBTree": false
+    },
+    {
+      "sql": "SELECT s.* FROM stocktake_quick_snapshot s WHERE s.stocktake_order_id = ?",
+      "details": [
+        "SEARCH s USING INDEX ix_stocktake_quick_snapshot_order (stocktake_order_id=?)"
+      ],
+      "usesIndex": true,
+      "scan": false,
+      "tempBTree": false
+    },
+    {
+      "sql": "SELECT product_id, location_id, batch_no, quantity, revision\n       FROM product_locations WHERE location_id = ?",
+      "details": [
+        "SEARCH product_locations USING INDEX ix_product_locations_location_product (location_id=?)"
+      ],
+      "usesIndex": true,
+      "scan": false,
+      "tempBTree": false
+    }
+  ],
+  "rollback": {
+    "startMidFail": {
+      "failed": true,
+      "snapLeft": 0,
+      "status": "draft"
+    },
+    "scanFail": {
+      "failed": true,
+      "before": 111001,
+      "after": 111001
+    },
+    "enterReviewFail": {
+      "failed": true,
+      "status": "draft"
+    },
+    "createDetailedReviewFail": {
+      "emptyProductsOk": true,
+      "midFailCleaned": true
+    }
+  },
+  "memory": [
+    {
+      "label": "before",
+      "heapUsed": 11044616,
+      "rss": 88670208,
+      "external": 2740617,
+      "heapUsedMb": 10.53,
+      "rssMb": 84.56,
+      "externalMb": 2.61
+    },
+    {
+      "label": "after_start_snapshot",
+      "heapUsed": 88516872,
+      "rss": 232202240,
+      "external": 2740621,
+      "heapUsedMb": 84.42,
+      "rssMb": 221.45,
+      "externalMb": 2.61
+    },
+    {
+      "label": "after_100k_entries",
+      "heapUsed": 108680208,
+      "rss": 229711872,
+      "external": 2740621,
+      "heapUsedMb": 103.65,
+      "rssMb": 219.07,
+      "externalMb": 2.61
+    },
+    {
+      "label": "after_summary_query",
+      "heapUsed": 76972968,
+      "rss": 267427840,
+      "external": 2740621,
+      "heapUsedMb": 73.41,
+      "rssMb": 255.04,
+      "externalMb": 2.61
+    },
+    {
+      "label": "after_enter_review",
+      "heapUsed": 287711680,
+      "rss": 452624384,
+      "external": 2740621,
+      "heapUsedMb": 274.38,
+      "rssMb": 431.66,
+      "externalMb": 2.61
+    },
+    {
+      "label": "after_gc",
+      "heapUsed": 283087192,
+      "rss": 453722112,
+      "external": 2740621,
+      "heapUsedMb": 269.97,
+      "rssMb": 432.7,
+      "externalMb": 2.61
+    }
+  ],
+  "needsSummaryCache": "No for v1 — 20k summary rebuild in Main OK; Renderer page ≤100. Revisit if firstPageMs >> 2s.",
+  "indexesAdded": [
+    "021_stocktake_quick_performance_indexes",
+    "ix_stocktake_quick_entries_order_barcode",
+    "ix_stocktake_quick_entries_order_product_active",
+    "ix_stocktake_quick_entries_order_void_scanned",
+    "ix_product_locations_location_product"
+  ],
+  "noteMigrationId": "Requested 011_... but 011 is mobile; shipped as 021_stocktake_quick_performance_indexes"
+}

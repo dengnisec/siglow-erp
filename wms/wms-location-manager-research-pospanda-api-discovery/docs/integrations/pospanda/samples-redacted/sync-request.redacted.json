@@ -1,0 +1,101 @@
+{
+  "source": "captured request/response",
+  "saz": "POSPanda_Full_API.saz",
+  "session_id": "0001",
+  "evidence": "captured request + captured response",
+  "request": {
+    "method": "POST",
+    "path": "/Stage/Api/Sync/V1/Request",
+    "host": "[HOST execute-api.eu-west-3.amazonaws.com Stage]",
+    "headers_redacted": {
+      "Host": "2bqf4t7z02.execute-api.eu-west-3.amazonaws.com",
+      "User-Agent": "PandaApp RestSharp/112.1.0.0",
+      "Data-Signature": "[REDACTED]",
+      "Accept": "application/json, text/json, text/x-json, text/javascript, application/xml, text/xml",
+      "Accept-Encoding": "gzip, deflate, br",
+      "Content-Type": "application/json; charset=utf-8",
+      "Content-Length": "4690"
+    },
+    "body_redacted": {
+      "Data": [
+        {
+          "Account": "siglowit",
+          "Name": 2,
+          "Priority": 0,
+          "UpdateMode": 0,
+          "RequestVersion": 0,
+          "Version": 71,
+          "IsChildDatabase": false,
+          "VarietyCount": 0,
+          "Count": 0
+        },
+        {
+          "Account": "siglowit",
+          "Name": 1000,
+          "Priority": 0,
+          "UpdateMode": 0,
+          "RequestVersion": 0,
+          "Version": 154,
+          "IsChildDatabase": false,
+          "VarietyCount": 0,
+          "Count": 0
+        }
+      ],
+      "Account": "siglowit",
+      "JobNumber": "admin",
+      "ClientAppId": "siglowit-Backstage-[REDACTED_UUID]",
+      "UseClientAppKey": "[REDACTED]",
+      "AppType": 2,
+      "Version": "1.8.6.1"
+    },
+    "body_field_summary": {
+      "Data": [
+        {
+          "Account": "str",
+          "Name": "int",
+          "Priority": "int",
+          "UpdateMode": "int",
+          "RequestVersion": "int",
+          "Version": "int",
+          "IsChildDatabase": "bool",
+          "VarietyCount": "int",
+          "Count": "int"
+        }
+      ],
+      "Account": "str",
+      "JobNumber": "str",
+      "ClientAppId": "str",
+      "UseClientAppKey": "[REDACTED]",
+      "AppType": "int",
+      "Version": "str"
+    },
+    "data_signature_length": "[REDACTED]"
+  },
+  "response": {
+    "status_line": "HTTP/1.1 200 OK",
+    "content_encoding": "gzip",
+    "body_redacted": {
+      "Info": {
+        "Level": 0,
+        "IsSuccess": true,
+        "HasWarning": false,
+        "Details": []
+      },
+      "Data": []
+    },
+    "body_field_summary": {
+      "Info": {
+        "Level": "int",
+        "IsSuccess": "bool",
+        "HasWarning": "bool",
+        "Details": []
+      },
+      "Data": []
+    }
+  },
+  "notes": [
+    "Password fields redacted; DeviceID redacted",
+    "Raw SAZ not committed",
+    "Live replay forbidden until signature material fully verified"
+  ]
+}

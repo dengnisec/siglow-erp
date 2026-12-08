@@ -1,0 +1,37 @@
+{
+  "appId": "com.siglow.ean",
+  "productName": "Siglow EAN管理",
+  "icon": "build/ean-icon.ico",
+  "directories": {
+    "output": "release/ean",
+    "buildResources": "build"
+  },
+  "files": [
+    "electron/ean/**/*",
+    "package.json"
+  ],
+  "extraMetadata": {
+    "main": "electron/ean/main.cjs"
+  },
+  "asar": true,
+  "compression": "maximum",
+  "extraResources": [
+    {
+      "from": "release/ean-staging",
+      "to": "ean-app"
+    },
+    {
+      "from": "build/ean-icon.ico",
+      "to": "ean-icon.ico"
+    }
+  ],
+  "win": {
+    "target": [
+      {
+        "target": "dir",
+        "arch": ["x64"]
+      }
+    ],
+    "electronLanguages": ["zh-CN", "en-US"]
+  }
+}

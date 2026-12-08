@@ -1,0 +1,8 @@
+{
+  "name": "siglow-erp-offline-qa",
+  "private": true,
+  "version": "2026.11.30",
+  "devDependencies": {
+    "playwright": "1.65.1"
+  }
+}

@@ -1,0 +1,120 @@
+{
+  "name": "pi-workbench-flow",
+  "private": true,
+  "version": "3.0.11",
+  "description": "PI 流程工作台 — 分步骤 PI / 出运业务流",
+  "author": "PI Workbench",
+  "type": "module",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "dev": "vite",
+    "dev:desktop": "concurrently -k \"vite\" \"wait-on http://localhost:5173 && electron .\"",
+    "dev:ean-desktop": "concurrently -k \"python -m ean_manager.app\" \"wait-on http://127.0.0.1:5050 && electron electron/ean/main.cjs\"",
+    "build": "tsc -b && vite build",
+    "icons": "node scripts/generate-icons.mjs",
+    "build:desktop": "npm run build && npm run icons && electron-builder --win dir",
+    "build:installer": "npm run build && npm run icons && electron-builder --win nsis",
+    "build:ean-desktop": "node scripts/prepare-ean-app.mjs && node scripts/generate-ean-icons.mjs && electron-builder --config electron/ean-builder.json --win dir",
+    "pack:desktop": "npm run build:desktop && node scripts/copy-to-desktop.mjs",
+    "pack:installer": "npm run build:installer && node scripts/copy-installer-to-desktop.mjs",
+    "release:manifest": "node scripts/generate-version-manifest.mjs",
+    "release:upload": "node scripts/prepare-release-upload.mjs",
+    "release": "npm run pack:installer && npm run release:manifest && npm run release:upload",
+    "pack:dist": "npm run pack:installer",
+    "pack:ean-desktop": "npm run build:ean-desktop && node scripts/copy-ean-to-desktop.mjs",
+    "pack:ean-exe": "python scripts/build-ean-standalone.py",
+    "lint": "eslint .",
+    "preview": "vite preview",
+    "test:sync": "node --experimental-strip-types --test tests/sync-*.test.ts tests/sync-*.test.cjs",
+    "test:tracking": "npx tsx --test tests/tracking-accuracy.test.ts",
+    "test:pi-variance": "npx tsx --test tests/pi-price-variance.test.ts",
+    "test:currency": "npx tsx --test tests/currency-totals.test.ts",
+    "import:backup": "node scripts/import-backup-to-supabase.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.118.0",
+    "clsx": "^2.1.1",
+    "dexie": "^4.4.3",
+    "lucide-react": "^1.17.0",
+    "react": "^19.2.6",
+    "react-dom": "^19.2.6",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@tailwindcss/vite": "^4.3.0",
+    "@types/node": "^24.12.3",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^6.0.1",
+    "concurrently": "^9.2.1",
+    "electron": "^35.7.5",
+    "electron-builder": "^26.0.12",
+    "eslint": "^10.3.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.2",
+    "globals": "^17.6.0",
+    "png-to-ico": "^3.0.1",
+    "sharp": "^0.35.0",
+    "tailwindcss": "^4.3.0",
+    "typescript": "~6.0.2",
+    "typescript-eslint": "^8.59.2",
+    "vite": "^8.0.12",
+    "wait-on": "^8.0.5"
+  },
+  "build": {
+    "appId": "com.pi.workbench.flow",
+    "productName": "PI流程工作台",
+    "icon": "build/icon.ico",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "package.json"
+    ],
+    "asar": true,
+    "compression": "maximum",
+    "artifactName": "PI-Flow-Setup-${version}.${ext}",
+    "extraResources": [
+      {
+        "from": "build/icon.ico",
+        "to": "icon.ico"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "electronLanguages": [
+        "zh-CN",
+        "en-US"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "allowElevation": true,
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico",
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "PI流程工作台",
+      "installerLanguages": [
+        "zh_CN",
+        "en_US"
+      ],
+      "language": "2052",
+      "deleteAppDataOnUninstall": false,
+      "runAfterFinish": true
+    }
+  }
+}

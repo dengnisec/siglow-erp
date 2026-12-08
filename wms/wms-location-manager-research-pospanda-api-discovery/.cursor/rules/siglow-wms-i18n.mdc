@@ -1,0 +1,47 @@
+---
+description: SIGLOW WMS zh-CN / it-IT UI language and terminology rules
+alwaysApply: true
+---
+
+# SIGLOW WMS — UI Language (zh-CN / it-IT)
+
+Full spec: `docs/I18N_UI_LANGUAGE_RULES.md`
+
+## Languages
+
+User-facing UI supports **zh-CN** and **it-IT** only. New visible strings must use `t()` / `translate()` / `translateCode()`.
+
+## Forbidden in new UI code
+
+- Hardcoded Chinese, Italian, or English user-facing copy (buttons, labels, toasts, confirms, dialogs, placeholders, table headers, empty states).
+
+## Allowed English (non-UI)
+
+TypeScript, DB, IPC, API, services, enums, status/error **codes**, tests, logs. Codes must be translated before display.
+
+## Terminology (must follow)
+
+| Concept | zh-CN | it-IT |
+| ------- | ----- | ----- |
+| Location | 货位 | Ubicazione (not 库位; Posizione = slot only) |
+| Aisle | 通道 | Corsia (not Corridoio) |
+| Outbound | 出库 | Uscita |
+| Shipment | 发货 | Spedizione |
+| Picking (action) | 拣货 | Prelievo |
+| Picking area | 配货区 | Area di picking |
+| Stock | 库存 | Scorta |
+| Available stock | 可用库存 | Scorta disponibile |
+
+Keep industry terms: SKU, Reference, EAN, Barcode, LOT, FIFO, FEFO, ABC, XYZ, PDA, QR, CSV, PDF, API, HTTP.
+
+## Errors (new code)
+
+Throw stable UPPER_SNAKE codes (`INSUFFICIENT_STOCK`), not prose. Prefer `errors.codes.*`. Do not expand module error prefixes without need. Do **not** batch-refactor old ValidationErrors unless the user asks for that Phase.
+
+## Keys
+
+New keys prefer `common.*`, domain namespaces, `errors.*`. Do **not** batch-rename, delete unused keys, or merge duplicate `*.refresh` keys unless explicitly requested.
+
+## Fallback
+
+Missing key → zh-CN → raw key string. Showing a raw key is an i18n defect; always add both locales.

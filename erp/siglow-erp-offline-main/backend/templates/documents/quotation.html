@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="{{ quotation.language }}">
+<head>
+  <meta charset="utf-8">
+  <title>{{ quotation.document_number }}</title>
+  <style>
+    @page { size: A4; margin: 18mm; }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: #0b2c5f; font-family: Arial, "Microsoft YaHei", sans-serif; font-size: 12px; }
+    header { display: flex; justify-content: space-between; border-bottom: 3px solid #1769d2; padding-bottom: 14px; }
+    h1 { margin: 0; font-size: 30px; letter-spacing: 1px; } h2 { margin: 0; color: #0b2c5f; }
+    .meta { display: grid; grid-template-columns: 1.2fr .8fr; gap: 12px; margin: 22px 0; }
+    .box { border: 1px solid #d8e2ef; border-radius: 10px; padding: 14px; line-height: 1.65; background:#f2f7fd; }
+    table { width: 100%; border-collapse: collapse; }
+    th { background: #1769d2; color: white; } th, td { border-bottom: 1px solid #d8e2ef; padding: 8px; text-align: left; }
+    tbody tr:nth-child(even){background:#f8fafd}
+    .number { text-align: right; white-space: nowrap; }
+    .totals { width: 340px; margin: 16px 0 16px auto; } .totals td { border: 0; }
+    .totals tr:last-child { border-top: 2px solid #1769d2; background:#f2f7fd; font-size: 15px; font-weight: bold; }
+    .terms { margin-top: 18px; } .terms strong { display: inline-block; min-width: 170px; }
+    .draft { position: fixed; inset: 40% 0 auto; color: rgba(80,80,80,.12); font-size: 80px; font-weight: bold; text-align: center; transform: rotate(-28deg); pointer-events: none; }
+    .screen-actions { display: flex; gap: 8px; justify-content: flex-end; margin-bottom: 15px; }
+    button { border: 1px solid #1769d2; border-radius: 7px; color:#1769d2; background: white; padding: 8px 12px; cursor: pointer; }
+    .signatures{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:28px}.signature{border:1px solid #d8e2ef;border-radius:10px;padding:14px;min-height:100px}.signature span{display:block;margin-top:42px;color:#66758a}
+    .product-cell{display:flex;align-items:center;gap:8px;min-width:190px}.product-cell img{width:44px;height:44px;object-fit:contain;border:1px solid #d8e2ef;border-radius:7px;background:#fff}.product-cell span{line-height:1.4}
+    @media print { .screen-actions { display: none; } }
+  </style>
+</head>
+<body>
+{% if quotation.status == "draft" or quotation.status == "pending_approval" %}<div class="draft">{{ labels.draft }}</div>{% endif %}
+<div class="screen-actions"><button onclick="window.print()">{{ labels.print }}</button></div>
+<header><div><h1>SIGLOW</h1><small>WHOLESALE ERP · {{ labels.customer_quotation }}</small></div><div style="text-align:right"><h2>{{ labels.title }}</h2><strong>{{ quotation.document_number }}</strong><br><small>{{ labels.version }} {{ quotation.version }}</small></div></header>
+<section class="meta">
+  <div class="box"><strong>{{ labels.customer }}</strong><br><b>{{ quotation.customer_name_snapshot|default:quotation.customer.name }}</b><br>{{ quotation.billing_address_snapshot|linebreaksbr }}<br>{% if quotation.customer_vat_snapshot %}{{ labels.vat }}: {{ quotation.customer_vat_snapshot }}<br>{% endif %}{{ quotation.contact_name|default:"-" }} · {{ quotation.contact_email|default:"-" }}</div>
+  <div class="box"><strong>{{ labels.date }}:</strong> {{ quotation.issue_date }}<br><strong>{{ labels.valid }}:</strong> {{ quotation.valid_until|default:"-" }}<br><strong>{{ labels.reference }}:</strong> {{ quotation.customer_reference|default:"-" }}<br><strong>{{ labels.incoterm }}:</strong> {{ quotation.incoterm|default:"-" }}<br><strong>{{ labels.ship_to }}:</strong> {{ quotation.shipping_address_snapshot|default:"-" }}</div>
+</section>
+<table><thead><tr><th>{{ labels.sku }}</th><th>{{ labels.description }}</th><th class="number">{{ labels.qty }}</th><th>{{ labels.uom }}</th><th class="number">{{ labels.price }}</th><th class="number">{{ labels.discount }}</th><th class="number">{{ labels.tax }}</th><th class="number">{{ labels.net }}</th></tr></thead>
+<tbody>{% for line in lines %}<tr><td>{{ line.sku_snapshot|default:line.product.sku }}</td><td><div class="product-cell">{% if line.preview_image_data %}<img src="{{ line.preview_image_data }}" alt="{{ line.sku_snapshot|default:line.product.sku }}">{% endif %}<span>{{ line.product_name_snapshot|default:line.description }}</span></div></td><td class="number">{{ line.quantity }}</td><td>{{ line.uom_snapshot|default:line.product.base_uom }}</td><td class="number">{{ line.unit_price }} {{ quotation.currency }}</td><td class="number">{{ line.discount_percent }}%</td><td class="number">{{ line.vat_rate }}%</td><td class="number">{{ line.net_total|floatformat:2 }} {{ quotation.currency }}</td></tr>{% endfor %}</tbody></table>
+<table class="totals"><tr><td>{{ labels.subtotal }}</td><td class="number">{{ quotation.subtotal|floatformat:2 }} {{ quotation.currency }}</td></tr><tr><td>{{ labels.vat_total }}</td><td class="number">{{ quotation.vat_total|floatformat:2 }} {{ quotation.currency }}</td></tr><tr><td>{{ labels.total }}</td><td class="number">{{ quotation.total|floatformat:2 }} {{ quotation.currency }}</td></tr></table>
+<div class="box terms"><p><strong>{{ labels.payment }}</strong>{{ quotation.payment_terms|default:"-" }}</p><p><strong>{{ labels.delivery }}</strong>{{ quotation.delivery_terms|default:"-" }}</p><p><strong>{{ labels.incoterm }}</strong>{{ quotation.incoterm|default:"-" }}</p><p><strong>{{ labels.notes }}</strong>{{ quotation.notes|default:"-" }}</p></div>
+<section class="signatures"><div class="signature"><b>{{ labels.prepared }}</b><span>{{ labels.signature }} / {{ labels.date }}</span></div><div class="signature"><b>{{ labels.accepted }}</b><span>{{ labels.signature }} / {{ labels.date }}</span></div></section>
+</body>
+</html>

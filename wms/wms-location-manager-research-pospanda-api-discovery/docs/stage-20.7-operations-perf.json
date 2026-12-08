@@ -1,0 +1,419 @@
+{
+  "stage": "20.7",
+  "mode": "FULL",
+  "generatedAt": "2026-08-01T17:45:52.106Z",
+  "fixedDataSeed": "OPS-20.7-PERF-SEED-v1",
+  "machine": {
+    "platform": "win32",
+    "release": "10.0.26200",
+    "arch": "x64",
+    "cpus": 20,
+    "cpuModel": "Intel(R) Core(TM) i5-14600KF",
+    "totalMemGb": 31.84,
+    "freeMemGb": 18.27,
+    "osCaption": "Windows 11"
+  },
+  "node": "v22.22.0",
+  "sqlite": {
+    "path": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\wms-ops-20.7-perf-QSGJGg\\operations-20.7.sqlite",
+    "journal_mode": "wal",
+    "synchronous": 1,
+    "foreign_keys": 1,
+    "busy_timeout": 15000,
+    "cache_size": -400000,
+    "temp_store": 2
+  },
+  "seedTargets": {
+    "products": 100000,
+    "locations": 100000,
+    "inventoryRelations": 1000000,
+    "agingLayers": 2000000,
+    "reservations": 500000,
+    "replenishmentProfiles": 100000,
+    "replenishmentSuggestions": 100000,
+    "pickingEvents": 1000000,
+    "putawayEvents": 500000,
+    "cycleCountItems": 100000,
+    "historicalAlerts": 1000000,
+    "openAlertsTarget": 100000,
+    "warehouses": 10
+  },
+  "knownLimits": [
+    "缺少可靠人工工时、DOS 或成本时，部分 KPI 为 null / estimated",
+    "Picking congestion 为 estimated",
+    "缺少可靠 unit cost 时金额指标为 Unknown",
+    "Recommendation 仅提供导航建议，不自动执行",
+    "Location role 仍沿用 Stage 20.6 的近似映射"
+  ],
+  "memStart": {
+    "heapUsed": 19894776,
+    "rss": 102096896,
+    "heapUsedMb": 18.97,
+    "rssMb": 97.37
+  },
+  "sqliteBusyCount": 0,
+  "lockWaits": 0,
+  "migrateMs": 103.57,
+  "seedActual": {
+    "warehouses": 10,
+    "products": 100000,
+    "locations": 100000,
+    "inventoryRelations": 1000000,
+    "agingLayers": 2000000,
+    "reservations": 500000,
+    "replenishmentProfiles": 100000,
+    "replenishmentSuggestions": 100000,
+    "pickingEvents": 1000000,
+    "putawayEvents": 500000,
+    "cycleCountItems": 100000,
+    "historicalAlerts": 1000000,
+    "overCapacityLocations": 100000
+  },
+  "timingsSeedMs": {
+    "migrate": 103.57,
+    "products": 350.33,
+    "locations": 666.82,
+    "relations": 6259.37,
+    "agingLayers": 32618.83,
+    "profiles": 2098.99,
+    "reservations": 5266.54,
+    "eventStubs": 15323.88,
+    "historicalAlerts": 22829.24,
+    "seedTotal": 85416.55
+  },
+  "preview100k": {
+    "totalMs": 6790.23,
+    "candidateCount": 100003,
+    "wouldCreate": 100003,
+    "wouldUpdate": 0,
+    "wouldResolve": 0,
+    "inputHash": "09daf5eb80a68322fac3f26d9f10d50ca994adf29696aa7068d037fb9cd33b24"
+  },
+  "commit100k": {
+    "totalMs": 17034.84,
+    "writePathMs": 17034.84,
+    "createdCount": 100003,
+    "updatedCount": 0,
+    "resolvedCount": 0,
+    "recommendationCount": 100002,
+    "inputHash": "09daf5eb80a68322fac3f26d9f10d50ca994adf29696aa7068d037fb9cd33b24",
+    "duplicate": false
+  },
+  "openAlertsAfterCommit": 100003,
+  "inputHashReplay100": {
+    "rounds": 100,
+    "totalMs": 1482054.49,
+    "distinctInputHashes": 1,
+    "createdCounts": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "openBefore": 100003,
+    "openAfter": 100003,
+    "note": "Same inventory+policy → same inputHash; creates should stay near 0 after first commit"
+  },
+  "duplicateOpenAlerts": 0,
+  "duplicateOpenRecommendations": 0,
+  "autoResolve": {
+    "totalMs": 17788.41,
+    "resolvedCount": 1,
+    "alertId": 1000003
+  },
+  "reopen": {
+    "totalMs": 17583.22,
+    "updatedCount": 100015,
+    "alertId": 1000003,
+    "status": "reopened"
+  },
+  "manualReopenMs": 1.24,
+  "dashboard": {
+    "p50": 3616.41,
+    "p95": 3707.31,
+    "p99": 3707.31,
+    "samples": [
+      3661.49,
+      3671.41,
+      3409.38,
+      3698.19,
+      3456.9,
+      3616.41,
+      3193.6,
+      3268.98,
+      3677.19,
+      3485.86,
+      3707.31
+    ],
+    "totalMs": 38846.9
+  },
+  "kpiAggregateMs": 3182.17,
+  "kpiSample": {
+    "open_alerts": 100016,
+    "critical_open_alerts": 4,
+    "picking_short_rate": null,
+    "amountNote": "Unknown — reliable unit cost not available"
+  },
+  "alertPage": {
+    "p50": 0.23,
+    "p95": 0.52,
+    "p99": 0.52,
+    "samples": [
+      0.52,
+      0.25,
+      0.23,
+      0.22,
+      0.22,
+      0.22,
+      0.23,
+      0.22,
+      0.3,
+      0.27,
+      0.38
+    ],
+    "totalMs": 3.11
+  },
+  "alertDeepKeyset": {
+    "pages": 40,
+    "totalMs": 15.83,
+    "p50": 0.4,
+    "p95": 0.51,
+    "p99": 0.58,
+    "samples": [
+      0.25,
+      0.32,
+      0.3,
+      0.3,
+      0.3,
+      0.3,
+      0.31,
+      0.33,
+      0.37,
+      0.33,
+      0.33,
+      0.33,
+      0.34,
+      0.34,
+      0.38,
+      0.37,
+      0.36,
+      0.37,
+      0.5,
+      0.49,
+      0.39,
+      0.4,
+      0.41,
+      0.41,
+      0.41,
+      0.4,
+      0.4,
+      0.43,
+      0.41,
+      0.42,
+      0.42,
+      0.51,
+      0.45,
+      0.44,
+      0.44,
+      0.45,
+      0.46,
+      0.46,
+      0.58,
+      0.54
+    ],
+    "rendererMaxRowsPerPage": 50
+  },
+  "alertDetail": {
+    "p50": 0.15,
+    "p95": 0.49,
+    "p99": 0.49,
+    "samples": [
+      0.49,
+      0.17,
+      0.15,
+      0.15,
+      0.16,
+      0.14,
+      0.14,
+      0.15,
+      0.22,
+      0.18,
+      0.14
+    ],
+    "totalMs": 2.15
+  },
+  "mapAlerts100k": {
+    "totalMs": 394.79,
+    "rowCount": 100016
+  },
+  "trendQueryMs": 0.21,
+  "trendHasData": true,
+  "csv100k": {
+    "totalMs": 580.52,
+    "rowCount": 150000,
+    "bytes": 13601067
+  },
+  "xlsx100k": {
+    "totalMs": 8412.71,
+    "rowCount": 150000,
+    "bytes": 5310414
+  },
+  "concurrentCommit": {
+    "results": [
+      {
+        "status": "committed",
+        "duplicate": false,
+        "createdCount": 0,
+        "inputHash": "c673c37176691172b773522b59351484c9712e320d08a5e548190c0bff3f3a62"
+      },
+      {
+        "status": "committed",
+        "duplicate": false,
+        "createdCount": 0,
+        "inputHash": "c673c37176691172b773522b59351484c9712e320d08a5e548190c0bff3f3a62"
+      }
+    ],
+    "errors": [],
+    "busyErrors": 0
+  },
+  "twoUsersSameAlert": {
+    "alertId": 1100017,
+    "businessConflicts": 1
+  },
+  "policyVsCommit": {
+    "ok": true,
+    "newInputHash": "14d2cb2f77e817fb3ecf8c9f6eedd45c620bf4b0ea62d4516568946922e9c6ce",
+    "createdCount": 0,
+    "updatedCount": 100015
+  },
+  "explainQueryPlan": {
+    "alertPage": {
+      "sql": "SELECT * FROM operations_alerts WHERE warehouse_id = ? ORDER BY last_seen_at DESC, id DESC LIMIT 50",
+      "details": [
+        "SEARCH operations_alerts USING INDEX ix_ops_alerts_last_seen (warehouse_id=?)"
+      ],
+      "usesIndex": true,
+      "scan": false
+    },
+    "alertDeep": {
+      "sql": "SELECT * FROM operations_alerts\n         WHERE warehouse_id = ? AND (last_seen_at < ? OR (last_seen_at = ? AND id < ?))\n         ORDER BY last_seen_at DESC, id DESC LIMIT 50",
+      "details": [
+        "SEARCH operations_alerts USING INDEX ix_ops_alerts_last_seen (warehouse_id=?)"
+      ],
+      "usesIndex": true,
+      "scan": false
+    },
+    "mapAlerts": {
+      "sql": "SELECT id FROM operations_alerts WHERE warehouse_id = ?\n           AND status IN ('open','acknowledged','in_progress','snoozed','reopened')\n         ORDER BY last_seen_at DESC LIMIT 100",
+      "details": [
+        "SEARCH operations_alerts USING INDEX ix_ops_alerts_wh_open_last_seen (warehouse_id=?)"
+      ],
+      "usesIndex": true,
+      "scan": false
+    },
+    "capacityEval": {
+      "sql": "SELECT l.id FROM locations l\n         LEFT JOIN product_locations pl ON pl.location_id = l.id\n         WHERE l.warehouse_id = ? AND l.max_units IS NOT NULL\n         GROUP BY l.id HAVING COALESCE(SUM(pl.quantity),0) > l.max_units LIMIT 100",
+      "details": [
+        "SEARCH l USING INDEX ix_locations_warehouse_id (warehouse_id=?)",
+        "SEARCH pl USING INDEX ix_product_locations_location_product (location_id=?) LEFT-JOIN"
+      ],
+      "usesIndex": true,
+      "scan": false
+    }
+  },
+  "indexesUsed": [
+    "ix_ops_policies_wh",
+    "ix_ops_policies_rule",
+    "ix_ops_runs_wh",
+    "ux_ops_runs_client",
+    "ux_ops_alerts_dedupe_open",
+    "ix_ops_alerts_wh_status",
+    "ix_ops_alerts_rule",
+    "ix_ops_alerts_last_seen",
+    "ix_ops_alert_events_alert",
+    "ux_ops_alert_events_client",
+    "ix_ops_assign_alert",
+    "ix_ops_snooze_alert",
+    "ix_ops_snap_wh_period",
+    "ux_ops_snap_hash",
+    "ix_ops_dash_wh",
+    "ix_ops_widgets_config",
+    "ix_ops_rec_wh",
+    "ix_ops_rec_alert",
+    "ix_ops_checkpoints_wh",
+    "ix_ops_alerts_wh_dedupe",
+    "ix_ops_alerts_wh_open_last_seen"
+  ],
+  "inventoryBoundary": {
+    "baseline": {
+      "onHand": 30499828,
+      "revision": 1099992,
+      "invTx": 0,
+      "reservations": 500000,
+      "allocations": 0,
+      "pickingTasks": 0,
+      "shipments": 0,
+      "putawayTasks": 0,
+      "replenTasks": 0,
+      "cycleResults": 0
+    },
+    "after": {
+      "onHand": 30499594,
+      "revision": 1099992,
+      "invTx": 0,
+      "reservations": 500000,
+      "pickingTasks": 0,
+      "shipments": 0,
+      "putawayTasks": 0,
+      "replenTasks": 0
+    },
+    "note": "Auto-resolve/reopen correctness path intentionally updated one location qty/max_units; revision/reservations/tasks must stay stable aside from that seed mutation."
+  },
+  "memory": {
+    "heapUsed": 886511144,
+    "rss": 3327299584,
+    "heapUsedMb": 845.44,
+    "rssMb": 3173.16,
+    "peakHeap": 886511144,
+    "peakRss": 3327299584,
+    "peakHeapMb": 845.44,
+    "peakRssMb": 3173.16,
+    "afterGc": {
+      "heapUsed": 886515432,
+      "rss": 3327299584,
+      "heapUsedMb": 845.45,
+      "rssMb": 3173.16
+    }
+  },
+  "correctnessFailures": [],
+  "correctnessPass": true,
+  "incomplete": [],
+  "targets": {
+    "dashboardP95": 500,
+    "alertPageP95": 300,
+    "alertDetailP95": 300,
+    "preview100kMs": 15000,
+    "commit100kMs": 15000,
+    "map100kMs": 15000,
+    "xlsx100kMs": 30000
+  },
+  "targetEvaluation": {
+    "dashboardP95": "exceeded",
+    "alertPageP95": "met",
+    "alertDetailP95": "met",
+    "preview100k": "met",
+    "commit100k": "exceeded",
+    "map100k": "met",
+    "xlsx100k": "met"
+  },
+  "breakdownMs": {
+    "ruleEvaluationIncludedInPreviewCommit": true,
+    "previewTotalMs": 6790.23,
+    "commitTotalMs": 17034.84,
+    "autoResolveMs": 17788.41,
+    "reopenMs": 17583.22,
+    "kpiAggregateMs": 3182.17,
+    "note": "Dedup/commit write cost included inside commitTotalMs; separate micro-timers not instrumented inside service transaction."
+  }
+}

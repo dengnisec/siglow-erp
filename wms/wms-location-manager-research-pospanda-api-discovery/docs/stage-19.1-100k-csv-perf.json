@@ -1,0 +1,66 @@
+{
+  "stage": "19.1",
+  "generatedAt": "2026-07-27T08:50:40.298Z",
+  "machine": {
+    "platform": "win32",
+    "arch": "x64",
+    "node": "v22.22.0",
+    "cpus": 20
+  },
+  "seedProductsMs": 2505,
+  "productCount": 100000,
+  "cases": [
+    {
+      "lineCount": 10000,
+      "fileSizeBytes": 675676,
+      "writeMs": 0.77,
+      "discoverAndTrackMs": 1.56,
+      "readValidateUpsertAckMs": 5754.16,
+      "msPerLine": 0.5754,
+      "ordersCreated": 10000,
+      "sampleOrderStatus": "ready",
+      "memBefore": {
+        "heapUsedMb": 15.15,
+        "rssMb": 122.91
+      },
+      "memAfter": {
+        "heapUsedMb": 36.38,
+        "rssMb": 223.48
+      }
+    },
+    {
+      "lineCount": 100000,
+      "fileSizeBytes": 7355676,
+      "writeMs": 7.84,
+      "discoverAndTrackMs": 1.53,
+      "readValidateUpsertAckMs": 74408.08,
+      "msPerLine": 0.7441,
+      "ordersCreated": 100000,
+      "sampleOrderStatus": "ready",
+      "memBefore": {
+        "heapUsedMb": 64.35,
+        "rssMb": 179.92
+      },
+      "memAfter": {
+        "heapUsedMb": 179.04,
+        "rssMb": 374.37
+      }
+    }
+  ],
+  "noStockWrites": {
+    "inventoryTransactionsBefore": 0,
+    "inventoryTransactionsAfter": 0,
+    "outboundOrdersBefore": 0,
+    "outboundOrdersAfter": 0,
+    "ok": true
+  },
+  "bottleneckNotes": [
+    "Baseline (Stage 19.0, docs/stage-19.0-erp-folder-perf.json): 10k lines ~= 7.46s (~0.746ms/line).",
+    "Each CSV line in this synthetic fixture is its own single-line sales order, so FolderScanOrchestrator.processFile calls StagingOutboundService.upsertFromNormalizedOrder once per line; each call opens/commits its own SQLite transaction (per-order atomicity is required for crash-safety and per-order idempotency, so this is intentional and not something to collapse away).",
+    "Inside every per-order transaction the dominant work is: payloadHash() (JSON.stringify + hash of the full raw payload), one product-match SELECT (findByReference/findByBarcode), one warehouse-match SELECT (first order only, cached in-process afterwards is NOT currently done), the staging order + staging line INSERT, upsertExternalLink (SELECT + INSERT/UPDATE against external_entity_links), and appendEvent (INSERT into integration_events) plus integration job counter bumps.",
+    "None of these per-line statements are prepared once and reused across the loop -- every ProductRepository/WarehouseRepository/IntegrationService call does db.prepare(sql) again on each invocation, so SQLite recompiles the same statement text up to ~10 times per line. At 100k lines that is roughly 1,000,000 avoidable prepare() calls.",
+    "A safe follow-on optimization (not applied here, to avoid touching StagingOutboundService's per-order transaction/idempotency semantics under time pressure): batch-load all distinct product_reference/barcode values referenced by a file into an in-memory Map with a single `WHERE reference IN (...)` query before the per-order loop runs, and pass that cache into matchProduct() so it only falls back to a per-line SQL SELECT for references NOT present in the initial batch fetch (e.g. concurrently created products). This removes the single largest repeated-query cost without changing the one-transaction-per-order boundary that idempotency and crash recovery rely on.",
+    "A second safe follow-on optimization is caching prepared statements as instance fields on ProductRepository/WarehouseRepository/IntegrationService (constructed once, reused on every call) instead of calling db.prepare() inline per method call; this is a pure performance change with no behavioral difference.",
+    "Scaling from 10k to 100k lines (10x) is expected to be close to linear (~10x wall time) since every step above is O(1) per line with indexed lookups (products.reference, warehouses.code both have UNIQUE indexes) -- see msPerLine in the two cases above for the actual ratio observed on this machine."
+  ]
+}

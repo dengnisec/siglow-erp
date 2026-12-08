@@ -1,0 +1,6 @@
+sku,productCode,supplierProductNo,productName,category,unit,remark
+SKU-A001,PC-A001,VND-M001,Wireless Mouse 2.4G,Electronics,pcs,
+SKU-B002,PC-B002,VND-H002,USB-C Hub 7in1,Electronics,pcs,
+SKU-C003,PC-C003,VND-K003,Mechanical Keyboard,Electronics,pcs,
+SKU-D004,PC-D004,VND-W004,Webcam HD 1080P,Electronics,pcs,
+SKU-E005,PC-E005,VND-E005,Bluetooth Earbuds,Electronics,pcs,

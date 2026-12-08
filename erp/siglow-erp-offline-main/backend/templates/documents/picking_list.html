@@ -1,0 +1,5 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>{{ picking.number }}</title>
+<style>body{font:14px Arial;margin:40px;color:#182033}h1{color:#4053b2}table{width:100%;border-collapse:collapse;margin-top:24px}th,td{padding:10px;border:1px solid #ccd2df;text-align:left}.right{text-align:right}</style></head>
+<body><h1>仓库配货单</h1><p><b>单号：</b>{{ picking.number }}　<b>销售订单：</b>{{ picking.order.number }}　<b>客户：</b>{{ picking.order.customer.name }}　<b>仓库：</b>{{ picking.location.name }}</p>
+<table><thead><tr><th>SKU</th><th>品名</th><th class="right">应配数量</th><th class="right">实配数量</th><th>批次</th></tr></thead><tbody>{% for line in picking.lines.all %}<tr><td>{{ line.product.sku }}</td><td>{{ line.product.name_zh }}</td><td class="right">{{ line.requested_quantity }}</td><td class="right">{{ line.picked_quantity }}</td><td>{{ line.lot_code }}</td></tr>{% endfor %}</tbody></table></body></html>

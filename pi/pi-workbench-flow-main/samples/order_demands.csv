@@ -1,0 +1,5 @@
+demandNo,sku,productCode,productName,requiredQty,targetPrice,currency,requiredDeliveryDate,priceTolerancePercent,status,remark
+PO-2026-001,SKU-A001,PC-A001,Wireless Mouse 2.4G,500,8.50,USD,2026-07-15,5,open,
+PO-2026-001,SKU-B002,PC-B002,USB-C Hub 7in1,200,22.00,USD,2026-07-20,5,open,
+PO-2026-001,SKU-C003,PC-C003,Mechanical Keyboard,100,45.00,USD,2026-08-01,5,open,
+PO-2026-001,SKU-D004,PC-D004,Webcam HD 1080P,300,15.00,USD,2026-07-25,5,open,

@@ -1,0 +1,3 @@
+FROM siglow-erp-nas-20261118-backend
+WORKDIR /app
+COPY . /app

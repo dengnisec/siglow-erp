@@ -1,0 +1,4 @@
+sku,productCode,productName,currentStock,availableStock,inboundStock
+SKU-A001,PC-A001,Wireless Mouse 2.4G,120,100,50
+SKU-B002,PC-B002,USB-C Hub 7in1,80,60,0
+SKU-C003,PC-C003,Mechanical Keyboard,30,25,10

@@ -1,0 +1,119 @@
+{
+  "saz": "POSPanda_Full_API.saz",
+  "samples": [
+    {
+      "file": "deliverynote-query.redacted.json",
+      "endpoint": "Api/DeliveryNote/V2/Query",
+      "session_id": "0015",
+      "status": "HTTP/1.1 200 OK",
+      "sig_len": 32
+    },
+    {
+      "file": "producthistory-query.redacted.json",
+      "endpoint": "Api/ProductHistory/V1/Query",
+      "session_id": "0013",
+      "status": "HTTP/1.1 200 OK",
+      "sig_len": 32
+    },
+    {
+      "file": "promotion-query.redacted.json",
+      "endpoint": "Api/Promotion/V1/Query",
+      "session_id": "0003",
+      "status": "HTTP/1.1 400 Bad Request",
+      "sig_len": 32
+    },
+    {
+      "file": "report-query.redacted.json",
+      "endpoint": "Api/Report/V1/Query",
+      "session_id": "0022",
+      "status": "HTTP/1.1 200 OK",
+      "sig_len": 32
+    },
+    {
+      "file": "signin.redacted.json",
+      "endpoint": "Api/User/V2/SignIn",
+      "session_id": "0006",
+      "status": "HTTP/1.1 200 OK",
+      "sig_len": 32
+    },
+    {
+      "file": "sync-getdatas.redacted.json",
+      "endpoint": "Api/Sync/V1/GetDatas",
+      "session_id": "0018",
+      "status": "HTTP/1.1 200 OK",
+      "sig_len": 32
+    },
+    {
+      "file": "sync-request.redacted.json",
+      "endpoint": "Api/Sync/V1/Request",
+      "session_id": "0001",
+      "status": "HTTP/1.1 200 OK",
+      "sig_len": 32
+    },
+    {
+      "file": "ticket-query.redacted.json",
+      "endpoint": "Api/Ticket/V4/Query",
+      "session_id": "0021",
+      "status": "HTTP/1.1 200 OK",
+      "sig_len": 32
+    },
+    {
+      "file": "version-get.redacted.json",
+      "endpoint": "Api/Version/V1/Get",
+      "session_id": "0004",
+      "status": "HTTP/1.1 400 Bad Request",
+      "sig_len": 32
+    }
+  ],
+  "auth": {
+    "evidence_tags": [
+      "captured request",
+      "captured response",
+      "static assembly (conflict note)"
+    ],
+    "host": "2bqf4t7z02.execute-api.eu-west-3.amazonaws.com",
+    "base": "https://2bqf4t7z02.execute-api.eu-west-3.amazonaws.com/Stage",
+    "http_method": "POST",
+    "headers_observed": [
+      "Accept",
+      "Accept-Encoding",
+      "Content-Type",
+      "Data-Signature",
+      "Host",
+      "User-Agent"
+    ],
+    "no_authorization_header": true,
+    "no_timestamp_header": true,
+    "user_agent": "PandaApp RestSharp/112.1.0.0",
+    "request_envelope": [
+      "Data",
+      "Account",
+      "JobNumber",
+      "ClientAppId?",
+      "UseClientAppKey",
+      "AppType",
+      "Version"
+    ],
+    "signin_password_in_json_body": false,
+    "data_signature_len": 32,
+    "data_signature_vs_il_hmacsha256": "CONFLICT — capture=32 hex, IL Sign()=64 hex",
+    "live_signed_status": "BLOCKED",
+    "response_envelope": [
+      "Info",
+      "Data",
+      "Pagination?"
+    ],
+    "gzip_responses": true,
+    "stage_api_sessions_in_saz": 22,
+    "unique_endpoints_in_saz": 13,
+    "missing_desired_reads": [
+      "Api/Product/V2/Query",
+      "Api/SalesOrder/V1/Query",
+      "Api/ProductStockReport/V1/Get"
+    ],
+    "write_endpoints_seen_do_not_call": [
+      "Api/Product/V2/InsertOrUpdate",
+      "Api/Customer/V1/InsertOrUpdate"
+    ]
+  }
+}

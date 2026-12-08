@@ -1,0 +1,56 @@
+{
+  "stage": "19.0",
+  "generatedAt": "2026-07-26T22:36:32.464Z",
+  "machine": {
+    "platform": "win32",
+    "arch": "x64",
+    "node": "v22.22.0",
+    "cpus": 20
+  },
+  "seedProductsMs": 252,
+  "cases": [
+    {
+      "lineCount": 1000,
+      "fileSizeBytes": 61676,
+      "writeMs": 0.25,
+      "discoverAndTrackMs": 1.49,
+      "readValidateUpsertAckMs": 653.16,
+      "msPerLine": 0.6532,
+      "ordersCreated": 1000,
+      "sampleOrderStatus": "ready",
+      "memBefore": {
+        "heapUsedMb": 11.34,
+        "rssMb": 95.95
+      },
+      "memAfter": {
+        "heapUsedMb": 16.62,
+        "rssMb": 128.86
+      }
+    },
+    {
+      "lineCount": 10000,
+      "fileSizeBytes": 675676,
+      "writeMs": 0.98,
+      "discoverAndTrackMs": 1.24,
+      "readValidateUpsertAckMs": 7460.58,
+      "msPerLine": 0.7461,
+      "ordersCreated": 10000,
+      "sampleOrderStatus": "ready",
+      "memBefore": {
+        "heapUsedMb": 14.46,
+        "rssMb": 108.17
+      },
+      "memAfter": {
+        "heapUsedMb": 26.46,
+        "rssMb": 219.74
+      }
+    }
+  ],
+  "noStockWrites": {
+    "inventoryTransactionsBefore": 0,
+    "inventoryTransactionsAfter": 0,
+    "outboundOrdersBefore": 0,
+    "outboundOrdersAfter": 0,
+    "ok": true
+  }
+}

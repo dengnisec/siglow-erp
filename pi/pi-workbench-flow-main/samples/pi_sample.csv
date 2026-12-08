@@ -1,0 +1,6 @@
+sku,productCode,supplierProductNo,productName,quantity,unitPrice,totalAmount,currency,deliveryDate,packingInfo,remark
+SKU-A001,PC-A001,VND-M001,Wireless Mouse 2.4G,400,8.50,3400,USD,2026-07-10,50pcs/ctn,
+SKU-B002,PC-B002,VND-H002,USB-C Hub 7in1,200,24.00,4800,USD,2026-07-25,20pcs/ctn,price higher
+,VND-K003,Mechanical Keyboard,100,45.00,4500,USD,2026-08-05,10pcs/ctn,no sku - need manual match
+SKU-D004,PC-D004,VND-W004,Webcam HD 1080P,300,15.00,4500,USD,2026-07-20,30pcs/ctn,
+,VND-X999,Extra Item Not in PO,50,10.00,500,USD,2026-07-30,100pcs/ctn,PI new item

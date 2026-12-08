@@ -1,0 +1,47 @@
+{
+  "generatedAt": "2026-08-01T21:41:20.637Z",
+  "tmpBase": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\wms-release-accept-ZrxjkX",
+  "latestMigration": "043_warehouse_reports_core",
+  "results": [
+    {
+      "path": "empty_to_latest",
+      "dbPath": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\wms-release-accept-ZrxjkX\\empty.sqlite",
+      "durationMs": 116,
+      "appliedCount": 43,
+      "lastMigration": "043_warehouse_reports_core",
+      "expectedLast": "043_warehouse_reports_core",
+      "tableCount": 235,
+      "pass": true
+    },
+    {
+      "path": "freeze_033_upgrade_043",
+      "dbPath": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\wms-release-accept-ZrxjkX\\freeze.sqlite",
+      "durationMs": 111,
+      "at033Last": "033_shipment_confirmation_core",
+      "upgradedCount": 10,
+      "atLatestLast": "043_warehouse_reports_core",
+      "expected033": "033_shipment_confirmation_core",
+      "expectedLatest": "043_warehouse_reports_core",
+      "stage197TablesPresent": true,
+      "pass": true
+    },
+    {
+      "path": "demo_seed_then_upgrade",
+      "dbPath": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\wms-release-accept-ZrxjkX\\demo.sqlite",
+      "durationMs": 111,
+      "seed": {
+        "warehouseId": 1,
+        "productId": 1,
+        "locationId": 1,
+        "barcode": "ACC-BAR-001"
+      },
+      "quantityBefore": 60,
+      "quantityAfter": 60,
+      "txBefore": 2,
+      "txAfter": 2,
+      "lastMigration": "043_warehouse_reports_core",
+      "pass": true
+    }
+  ],
+  "pass": true
+}

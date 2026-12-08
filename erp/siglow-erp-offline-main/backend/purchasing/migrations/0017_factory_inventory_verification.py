@@ -1,0 +1,7 @@
+from django.conf import settings
+from django.db import migrations, models
+import django.db.models.deletion
+
+class Migration(migrations.Migration):
+    dependencies = [("purchasing", "0016_factory_production_transition"), migrations.swappable_dependency(settings.AUTH_USER_MODEL)]
+    operations = [migrations.CreateModel(name="FactoryInventoryVerification", fields=[("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")), ("created_at", models.DateTimeField(auto_now_add=True)), ("updated_at", models.DateTimeField(auto_now=True)), ("original_quantity", models.DecimalField(decimal_places=3, max_digits=14)), ("verified_quantity", models.DecimalField(decimal_places=3, max_digits=14)), ("quantity_difference", models.DecimalField(decimal_places=3, max_digits=14)), ("verification_date", models.DateField()), ("evidence_reference", models.CharField(max_length=160)), ("notes", models.TextField()), ("adjustment_movement", models.OneToOneField(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name="inventory_verification", to="purchasing.factoryinventorymovement")), ("source_snapshot", models.OneToOneField(on_delete=django.db.models.deletion.PROTECT, related_name="verification", to="purchasing.factoryinventorysnapshot")), ("verified_by", models.ForeignKey(null=True, on_delete=django.db.models.deletion.SET_NULL, related_name="factory_inventory_verifications", to=settings.AUTH_USER_MODEL))], options={"ordering": ["-verification_date", "-id"]})]

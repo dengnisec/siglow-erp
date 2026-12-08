@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>{{ credit_note.number }}</title></head>
+<body>
+  <h1>CREDIT NOTE</h1>
+  <p><strong>{{ credit_note.number }}</strong> · {{ credit_note.issue_date }}</p>
+  <p>Customer: {{ credit_note.customer.name }}</p>
+  <p>Original invoice: {{ credit_note.invoice.number }} · Return: {{ credit_note.sales_return.number }}</p>
+  <table>
+    <thead><tr><th>SKU</th><th>Description</th><th>Quantity</th><th>Unit price</th><th>Net</th><th>VAT</th></tr></thead>
+    <tbody>{% for line in credit_note.lines.all %}<tr><td>{{ line.product.sku }}</td><td>{{ line.description }}</td><td>{{ line.quantity }}</td><td>{{ line.unit_price }}</td><td>{{ line.net_total }}</td><td>{{ line.vat_amount }}</td></tr>{% endfor %}</tbody>
+  </table>
+  <p>Net credit: {{ credit_note.subtotal }} {{ credit_note.currency }}</p>
+  <p>VAT credit: {{ credit_note.vat_total }} {{ credit_note.currency }}</p>
+  <p><strong>Total credit: {{ credit_note.total }} {{ credit_note.currency }}</strong></p>
+  <p>Reason: {{ credit_note.reason }}</p>
+</body>
+</html>

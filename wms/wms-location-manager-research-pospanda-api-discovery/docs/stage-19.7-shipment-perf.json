@@ -1,0 +1,8 @@
+{
+  "previewP95Ms": 0.31,
+  "confirmMs": 1.43,
+  "detailP95Ms": 0.13,
+  "heapUsedMB": 11.2,
+  "rssMB": 87.7,
+  "notes": "Micro-benchmark on 100-line single-item shipment after pick; EXPLAIN omitted for in-memory SQLite."
+}

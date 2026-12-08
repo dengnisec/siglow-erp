@@ -1,0 +1,27 @@
+import {useEffect,useMemo,useState} from 'react'
+import {Database,Layers3,PackageSearch,RefreshCw,Search,Settings2} from 'lucide-react'
+import {all} from '../api'
+import CrudWorkspace from '../components/CrudWorkspace'
+import Notice from '../components/Notice'
+
+type Category={id:number;code:string;name_zh:string;name_it:string;name_en:string;parent:number|null;parent_name:string;level:number;sort_order:number;product_count:number;active:boolean}
+
+export default function ProductCategoryPage({token}:{token:string}){
+ const [rows,setRows]=useState<Category[]>([]),[query,setQuery]=useState(''),[selectedId,setSelectedId]=useState<number|null>(null),[tab,setTab]=useState<'overview'|'manage'>('overview'),[loading,setLoading]=useState(false),[error,setError]=useState('')
+ const load=async()=>{setLoading(true);setError('');try{const data=await all<Category>('/product-categories/?page_size=300',token);setRows(data);setSelectedId(current=>current&&data.some(row=>row.id===current)?current:data[0]?.id||null)}catch(err){setError((err as Error).message)}finally{setLoading(false)}}
+ useEffect(()=>{void load()},[token])
+ const filtered=useMemo(()=>{const value=query.trim().toLowerCase();return rows.filter(row=>!value||[row.code,row.name_zh,row.name_it,row.name_en,row.parent_name].join(' ').toLowerCase().includes(value))},[rows,query])
+ const selected=rows.find(row=>row.id===selectedId)||null
+ const totals=useMemo(()=>({active:rows.filter(row=>row.active).length,products:rows.reduce((sum,row)=>sum+Number(row.product_count||0),0),panda:rows.filter(row=>/^PANDA-|^\d+(\.\d+)?$/.test(row.code)).length}),[rows])
+ return <section className="category-workbench">
+  <header className="category-workbench-hero"><div><span className="eyebrow">商品主数据</span><h2>商品分类与 PANDA 映射</h2><p>以 PANDA 商品记录中的分类编码和名称作为源口径，集中查看分类覆盖、关联商品与启用状态。</p></div><div className="actions"><button onClick={()=>void load()} disabled={loading}><RefreshCw size={16}/>{loading?'刷新中…':'刷新'}</button><button className="primary" onClick={()=>setTab('manage')}><Settings2 size={16}/>维护分类</button></div></header>
+  <Notice text={error} kind="error"/>
+  <div className="category-kpis"><article><Layers3/><span><small>分类主数据</small><b>{rows.length}</b><em>{totals.active} 个启用</em></span></article><article><PackageSearch/><span><small>已关联商品</small><b>{totals.products.toLocaleString('zh-CN')}</b><em>按分类商品数汇总</em></span></article><article><Database/><span><small>PANDA 源分类</small><b>{totals.panda}</b><em>{rows.length?'已写入分类主数据':'尚未同步'}</em></span></article></div>
+  <div className="subtabs category-tabs"><button className={tab==='overview'?'active':''} onClick={()=>setTab('overview')}>分类总览</button><button className={tab==='manage'?'active':''} onClick={()=>setTab('manage')}>维护分类</button></div>
+  {tab==='overview'&&<div className="category-layout"><section className="panel category-list"><label className="search-box"><Search size={16}/><input value={query} onChange={event=>setQuery(event.target.value)} placeholder="搜索分类编码、中意英名称"/></label><div className="category-list-summary"><span>显示 {filtered.length} / {rows.length}</span><span>商品 {filtered.reduce((sum,row)=>sum+Number(row.product_count||0),0).toLocaleString('zh-CN')}</span></div><div className="category-list-scroll">{filtered.map(row=><button key={row.id} className={selectedId===row.id?'selected':''} onClick={()=>setSelectedId(row.id)}><span><b>{row.code} · {row.name_zh}</b><small>{row.parent_name?`上级：${row.parent_name}`:'PANDA 源分类'} · 层级 {row.level}</small></span><em>{row.product_count.toLocaleString('zh-CN')} 商品</em></button>)}{!filtered.length&&<div className="empty-state-workbench"><Layers3 size={30}/><h3>{rows.length?'没有匹配分类':'分类主数据尚未建立'}</h3><p>{rows.length?'调整搜索词后重试。':'PANDA 商品虽有源分类字段，但必须完成分类同步后才能用于筛选、促销和仓位策略。'}</p></div>}</div></section><section className="panel category-detail">{selected?<><header><span className={selected.active?'status success':'status'}>{selected.active?'启用':'停用'}</span><h3>{selected.code} · {selected.name_zh}</h3><p>{selected.parent_name?`上级分类：${selected.parent_name}`:'PANDA 源分类 / 一级分类'}</p></header><div className="category-detail-count"><small>关联商品</small><strong>{selected.product_count.toLocaleString('zh-CN')}</strong><span>这些商品的原始分类编码仍保留，可追溯到 PANDA。</span></div><dl><div><dt>意大利语名称</dt><dd>{selected.name_it||'待维护'}</dd></div><div><dt>英语名称</dt><dd>{selected.name_en||'待维护'}</dd></div><div><dt>层级</dt><dd>{selected.level}</dd></div><div><dt>排序</dt><dd>{selected.sort_order}</dd></div></dl><button onClick={()=>setTab('manage')}><Settings2 size={15}/>编辑分类资料</button></>:<div className="empty-state-workbench"><Layers3 size={34}/><h3>选择分类查看详情</h3></div>}</section></div>}
+  {tab==='manage'&&<CrudWorkspace token={token} endpoint="/product-categories/" eyebrow="分类维护" title="分类主数据" description="分类编码与 PANDA 源编码保持一致；调整名称或层级不会覆盖商品原始分类字段。" createLabel="新建分类" fields={[
+   {key:'code',label:'分类编码',required:true},{key:'name_zh',label:'中文名称',required:true},{key:'name_it',label:'意大利语名称'},{key:'name_en',label:'英语名称'},
+   {key:'parent',label:'上级分类',type:'select',optionsEndpoint:'/product-categories/',optionLabels:['code','name_zh']},{key:'sort_order',label:'排序',type:'number',defaultValue:100},{key:'active',label:'启用',type:'checkbox',defaultValue:true},
+  ]} columns={[{key:'code',label:'编码'},{key:'name_zh',label:'分类名称'},{key:'parent_name',label:'上级分类'},{key:'level',label:'层级'},{key:'product_count',label:'商品数'},{key:'active',label:'启用'}]}/>} 
+ </section>
+}

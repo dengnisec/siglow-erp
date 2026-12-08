@@ -1,0 +1,203 @@
+{
+  "stage": "17.1",
+  "generatedAt": "2026-07-22T23:47:08.544Z",
+  "seedMs": 44.64,
+  "parseMs": 158.44,
+  "revalidateSortExpandMs": 158.44,
+  "htmlRollMs": 7307.64,
+  "htmlA4Ms": 9775.97,
+  "totalLabels": 10000,
+  "selectionCount": 2000,
+  "sortField": "location",
+  "sortDirection": "asc",
+  "sortOk": true,
+  "reject10001": {
+    "ok": true,
+    "message": "ValidationError: TOTAL_LABELS_EXCEEDED:actual=10001,max=10000"
+  },
+  "roll": {
+    "pageCount": 10000,
+    "pageWidthMm": 70,
+    "pageHeightMm": 40,
+    "htmlBytes": 61361965,
+    "pdf": {
+      "ok": true,
+      "mode": "chunked_electron_printToPDF",
+      "chunkSize": 500,
+      "chunks": 20,
+      "pdfMs": 47770.29,
+      "chunkMsAvg": 1242.99,
+      "path": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\wms-pl-10k-ATRSeC\\roll-10000.pdf",
+      "pageWidthMm": 70,
+      "pageHeightMm": 40,
+      "mediaBoxOk": true,
+      "pages": 10000,
+      "fileBytes": 23258182,
+      "first": {
+        "widthPt": 198,
+        "heightPt": 113.040001
+      },
+      "mid": {
+        "widthPt": 198,
+        "heightPt": 113.040001
+      },
+      "last": {
+        "widthPt": 198,
+        "heightPt": 113.040001
+      },
+      "headerOk": true,
+      "note": "Single-shot 10k-page printToPDF exceeded 30m; chunked Electron printToPDF + pdf-lib merge used for full 10k pages.",
+      "htmlPageSections": 10000,
+      "htmlPageSectionsOk": true,
+      "wallMs": 47770.64
+    }
+  },
+  "a4": {
+    "pageCount": 417,
+    "expectedPageCount": 417,
+    "lastPageLabels": 16,
+    "pageWidthMm": 210,
+    "pageHeightMm": 297,
+    "startOffset0Pages": 417,
+    "startOffset5Pages": 417,
+    "expectedOffset5Pages": 417,
+    "htmlBytes": 61873863,
+    "pdf": {
+      "ok": true,
+      "bytes": 4864909,
+      "ms": 25947,
+      "pdfMs": 26225.639899999995,
+      "pages": 417,
+      "fileBytes": 4864909,
+      "first": {
+        "widthPt": 594.95996,
+        "heightPt": 841.91998
+      },
+      "mid": {
+        "widthPt": 594.95996,
+        "heightPt": 841.91998
+      },
+      "last": {
+        "widthPt": 594.95996,
+        "heightPt": 841.91998
+      },
+      "headerOk": true,
+      "pageWidthMm": 210,
+      "pageHeightMm": 297,
+      "mediaBoxOk": true,
+      "path": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\wms-pl-10k-ATRSeC\\a4-10000.pdf"
+    },
+    "pageCountExact": true,
+    "offsetPageCountExact": true
+  },
+  "samples": [
+    {
+      "index": 1,
+      "reference": "PL00000",
+      "location": "A-01-02-01",
+      "batch": null
+    },
+    {
+      "index": 2,
+      "reference": "PL00000",
+      "location": "A-01-02-01",
+      "batch": null
+    },
+    {
+      "index": 20,
+      "reference": "PL00900",
+      "location": "A-01-02-01",
+      "batch": null
+    },
+    {
+      "index": 999,
+      "reference": "PL00928",
+      "location": "B-04-02-04",
+      "batch": "LOT-055"
+    },
+    {
+      "index": 1000,
+      "reference": "PL00928",
+      "location": "B-04-02-04",
+      "batch": "LOT-055"
+    },
+    {
+      "index": 5000,
+      "reference": "PL01643",
+      "location": "B-09-02-19",
+      "batch": "LOT-091"
+    },
+    {
+      "index": 9999,
+      "reference": "PL01799",
+      "location": "D-12-02-25",
+      "batch": "LOT-053"
+    },
+    {
+      "index": 10000,
+      "reference": "PL01799",
+      "location": "D-12-02-25",
+      "batch": "LOT-053"
+    }
+  ],
+  "barcodeChecks": [
+    {
+      "index": 1,
+      "format": "EAN13",
+      "qr": "WMS|PRODUCT=PL00000|LOCATION=A-01-02-01|BATCH=",
+      "zhOrIt": true
+    },
+    {
+      "index": 2,
+      "format": "EAN13",
+      "qr": "WMS|PRODUCT=PL00000|LOCATION=A-01-02-01|BATCH=",
+      "zhOrIt": true
+    },
+    {
+      "index": 20,
+      "format": "EAN13",
+      "qr": "WMS|PRODUCT=PL00900|LOCATION=A-01-02-01|BATCH=",
+      "zhOrIt": true
+    },
+    {
+      "index": 999,
+      "format": "EAN13",
+      "qr": "WMS|PRODUCT=PL00928|LOCATION=B-04-02-04|BATCH=LOT-055",
+      "zhOrIt": true
+    },
+    {
+      "index": 1000,
+      "format": "EAN13",
+      "qr": "WMS|PRODUCT=PL00928|LOCATION=B-04-02-04|BATCH=LOT-055",
+      "zhOrIt": true
+    },
+    {
+      "index": 5000,
+      "format": "CODE128",
+      "qr": "WMS|PRODUCT=PL01643|LOCATION=B-09-02-19|BATCH=LOT-091",
+      "zhOrIt": true
+    },
+    {
+      "index": 9999,
+      "format": "CODE128",
+      "qr": "WMS|PRODUCT=PL01799|LOCATION=D-12-02-25|BATCH=LOT-053",
+      "zhOrIt": true
+    },
+    {
+      "index": 10000,
+      "format": "CODE128",
+      "qr": "WMS|PRODUCT=PL01799|LOCATION=D-12-02-25|BATCH=LOT-053",
+      "zhOrIt": true
+    }
+  ],
+  "memory": {
+    "heapUsedPeakMb": 1183.23,
+    "rssPeakMb": 1336.24,
+    "afterGc": {
+      "heapUsedMb": 374.79,
+      "rssMb": 463.13
+    }
+  },
+  "physSizesNote": "PDF MediaBox from pageWidthMm/pageHeightMm; physical paper print not performed in CI",
+  "workDir": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\wms-pl-10k-ATRSeC"
+}

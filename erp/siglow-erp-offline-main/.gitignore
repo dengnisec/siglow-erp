@@ -1,0 +1,46 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.venv-build/
+
+# Django runtime data
+*.sqlite3
+backend/media/
+staticfiles/
+
+# Node
+node_modules/
+frontend/dist/
+frontend/localization-report/
+*.tsbuildinfo
+
+# Desktop build output
+build-output/
+*.log
+
+# Test and local artifacts
+test-data/
+test-install/
+playwright-report/
+test-results/
+*.png
+*.xlsx
+*.xls
+*.csv
+*.eml
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
