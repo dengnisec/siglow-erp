@@ -2,6 +2,22 @@
 
 日期：2026-12-08
 
+## P0：ExternalProductIdentifier 数据库完整性约束
+
+测试环境：ERP backend 的 Django 临时测试数据库（SQLite `file:memorydb_default`）；未连接云端 PostgreSQL、生产数据库或 Supabase。
+
+| 测试名称 | 测试命令 | 实际结果 | 通过 | 失败 | 跳过 |
+|---|---|---|---:|---:|---:|
+| 外部商品标识数据库级约束（原生 SQL，绕过 `clean()` 和 serializer） | `.\.venv\Scripts\python.exe manage.py test catalog.test_external_product_identifier_constraints --verbosity 2`（ERP backend） | 通过；迁移 `catalog.0021_externalproductidentifier_constraints` 在空白临时库成功应用 | 8 | 0 | 0 |
+| Catalog 全量测试 | `.\.venv\Scripts\python.exe manage.py test catalog --verbosity 1`（ERP backend） | 通过；包含上述约束测试 | 48 | 0 | 0 |
+| PI workbench integration 测试 | `.\.venv\Scripts\python.exe manage.py test integrations.test_pi_workbench_sync --verbosity 1`（ERP backend） | 通过；PostgreSQL 并发用例因 SQLite 环境而跳过 | 21 | 0 | 1 |
+| Django 系统检查 | `.\.venv\Scripts\python.exe manage.py check`（ERP backend） | 无问题 | 1 | 0 | 0 |
+| Migration drift 检查 | `.\.venv\Scripts\python.exe manage.py makemigrations --check --dry-run`（ERP backend） | 无模型迁移漂移（No changes detected） | 1 | 0 | 0 |
+
+本机被 `.gitignore` 忽略的 `backend/db.sqlite3` 不含 `catalog_externalproductidentifier` 表，因此本地没有该表的历史记录可违反新约束。真实云端/生产数据库未连接、未检查。新迁移带只读历史数据预检；若部署目标库发现旧 SKU/EAN 绑定供应商、缺少供应商的供应商 SKU 或唯一键重复，迁移会抛出异常并中止，不会清洗或改写记录。
+
+唯一跳过项是 `PIWorkbenchConcurrentSyncTests.test_concurrent_retries_create_one_record_and_one_revision`：测试类由 `skipUnless(connection.vendor == "postgresql")` 限制，因当前测试引擎为 SQLite，不能验证 PostgreSQL 行级锁与并发幂等。本轮没有跳过其他指定测试。
+
 ## PR #1 阻塞修复复测
 
 | 测试名称 | 测试命令 | 实际结果 | 通过 | 失败 | 跳过 |

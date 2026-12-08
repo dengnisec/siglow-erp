@@ -197,17 +197,22 @@ class ExternalProductIdentifier(TimeStampedModel):
     class Meta:
         constraints = [
             models.UniqueConstraint(
-                fields=["kind", "value"], condition=models.Q(supplier__isnull=True),
+                fields=["kind", "value"], condition=models.Q(kind__in=["legacy_sku", "legacy_ean"]),
                 name="uq_external_product_identifier_global",
             ),
             models.UniqueConstraint(
-                fields=["supplier", "kind", "value"], condition=models.Q(supplier__isnull=False),
+                fields=["supplier", "kind", "value"], condition=models.Q(kind="supplier_sku"),
                 name="uq_external_product_identifier_supplier",
             ),
             models.CheckConstraint(
                 condition=(models.Q(kind="supplier_sku", supplier__isnull=False) |
                            ~models.Q(kind="supplier_sku")),
                 name="ck_supplier_sku_requires_supplier",
+            ),
+            models.CheckConstraint(
+                condition=(~models.Q(kind__in=["legacy_sku", "legacy_ean"]) |
+                           models.Q(supplier__isnull=True)),
+                name="ck_legacy_identifier_without_supplier",
             ),
         ]
 

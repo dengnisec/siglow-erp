@@ -1,5 +1,22 @@
 # ChatGPT 工程交接记录
 
+## P0：ExternalProductIdentifier 数据库约束修复（2026-12-08）
+
+- `catalog.ExternalProductIdentifier` 现在由数据库强制旧 SKU/EAN 的 `supplier_id IS NULL`、供应商 SKU 的 `supplier_id IS NOT NULL`。
+- 旧 SKU/EAN 按 `(kind, value)` 全局唯一，不能跨商品重复或借供应商维度重复；供应商 SKU 按 `(supplier, kind, value)` 唯一，同一货号可由不同供应商分别使用。
+- 新迁移：`catalog/migrations/0021_externalproductidentifier_constraints.py`。迁移先只读检查历史行，存在不兼容记录即报错中止；不自动修正/删除历史数据。
+- 新增 `catalog/test_external_product_identifier_constraints.py`，通过原生 SQL 绕过 `clean()`、模型保存校验和 serializer，实测数据库拒绝非法供应商关联及跨商品重复映射。
+- 验证：数据库约束 8/8；`catalog` 48/48；PI 集成 21 通过/1 跳过；`manage.py check` 通过；`makemigrations --check --dry-run` 无漂移。跳过项是 PostgreSQL 行级锁并发用例，本机 SQLite 不支持该验证。
+- 本机忽略的 SQLite 库没有该标识表。没有访问云端/生产数据库；真实目标库的存量审查只能在部署迁移前由迁移内预检执行，发现冲突时迁移会停止。
+
+### 本轮修改文件
+
+- `erp/siglow-erp-offline-main/backend/catalog/models.py`
+- `erp/siglow-erp-offline-main/backend/catalog/migrations/0021_externalproductidentifier_constraints.py`
+- `erp/siglow-erp-offline-main/backend/catalog/test_external_product_identifier_constraints.py`
+- `docs/TEST_REPORT.md`
+- `docs/CHATGPT_HANDOFF.md`
+
 ## PR #1 阻塞修复增量（当前轮）
 
 - 当前分支：`delivery/phase2-business-data`；PR #1 仍为 Draft，目标是 `delivery/phase1-integration`。
