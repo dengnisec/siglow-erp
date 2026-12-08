@@ -2,6 +2,6 @@
 export const BUILD_INFO = {
   appVersion: "1.0.0-rc.1",
   productName: "SIGLOW WMS",
-  gitCommit: "aa3a3cd4f46d1feefe102b5cbcf7b6c231c824d1",
-  builtAt: "2026-08-20T16:23:01.200Z",
+  gitCommit: "unknown",
+  builtAt: "2026-12-08T18:36:10.283Z",
 } as const;

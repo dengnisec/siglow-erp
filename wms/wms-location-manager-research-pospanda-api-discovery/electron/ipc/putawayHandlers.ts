@@ -406,10 +406,11 @@ export function registerPutawayIpcHandlers(): void {
       const rawItems = Array.isArray(input.items) ? input.items : [];
       const items = rawItems.map((row) => {
         const o = object(row);
+        const quantity = typeof o.quantity === "number" ? { quantity: o.quantity } : {};
         return {
           taskId: positiveInt(o.taskId, "taskId"),
           locationId: positiveInt(o.locationId, "locationId"),
-          quantity: typeof o.quantity === "number" ? o.quantity : undefined,
+          ...quantity,
           runId: typeof o.runId === "number" ? o.runId : null,
         };
       });
@@ -422,11 +423,12 @@ export function registerPutawayIpcHandlers(): void {
       const settingsSvc = new MobileSettingsService(db);
       let settings = settingsSvc.load();
       if (!settings.enabled || settings.listenHost !== "0.0.0.0") {
-        settings = await getMobileHttpServer(db).applySettings({
+        await getMobileHttpServer(db).applySettings({
           ...settings,
           enabled: true,
           listenHost: "0.0.0.0",
         });
+        settings = settingsSvc.load();
       } else {
         await getMobileHttpServer(db).startIfEnabled();
       }

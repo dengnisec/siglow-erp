@@ -613,12 +613,10 @@ safe("mobile-count", () => {
     createdBy: ACTOR,
     assignments: [
       {
-        deviceId: DEVICE,
-        locationCodeFrom: stockRefs[0]!.locationCode,
-        locationCodeTo: stockRefs[19]!.locationCode,
         zoneName: "QA sample",
         locationFrom: stockRefs[0]!.locationCode,
         locationTo: stockRefs[19]!.locationCode,
+        assignedDeviceId: DEVICE,
       },
     ],
   });

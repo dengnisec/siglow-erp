@@ -8,6 +8,7 @@ import { MobileCountUploadService } from "./MobileCountUploadService.js";
 import { MobileDeviceRegistryService } from "./MobileDeviceRegistryService.js";
 import { MobileLocationSyncService } from "./MobileLocationSyncService.js";
 import { MobilePickingService } from "./MobilePickingService.js";
+import { ErpCloudSyncService } from "./ErpCloudSyncService.js";
 import {
   headerValue,
   MobileSettingsService,
@@ -75,6 +76,8 @@ export class MobileHttpServer {
   private readonly jobService: MobileCountJobService;
   private readonly deviceRegistry: MobileDeviceRegistryService;
   private readonly pickingService: MobilePickingService;
+  private readonly erpCloudSync: ErpCloudSyncService;
+  private cloudSyncTimer: NodeJS.Timeout | null = null;
   private readonly version = appVersion();
 
   constructor(_db: SqliteDatabase) {
@@ -86,6 +89,7 @@ export class MobileHttpServer {
     this.jobService = new MobileCountJobService(_db);
     this.deviceRegistry = new MobileDeviceRegistryService(_db);
     this.pickingService = new MobilePickingService(_db);
+    this.erpCloudSync = new ErpCloudSyncService(_db);
     this.settings = this.settingsService.load();
   }
 
@@ -151,6 +155,10 @@ export class MobileHttpServer {
       });
       server.listen(this.settings.port, this.settings.listenHost, () => {
         this.server = server;
+          void this.erpCloudSync.syncPending();
+          this.cloudSyncTimer = setInterval(() => {
+            void this.erpCloudSync.syncPending();
+          }, 30_000);
         console.log(
           `[mobile-api] listening on ${this.settings.listenHost}:${this.settings.port}`,
         );
@@ -160,6 +168,8 @@ export class MobileHttpServer {
   }
 
   async stop(): Promise<void> {
+    if (this.cloudSyncTimer) clearInterval(this.cloudSyncTimer);
+    this.cloudSyncTimer = null;
     const server = this.server;
     this.server = null;
     if (!server) return;
@@ -555,6 +565,8 @@ export class MobileHttpServer {
           deviceHeader: device ?? null,
           requestId,
         });
+        this.erpCloudSync.enqueueUpload(result.uploadId);
+        void this.erpCloudSync.syncPending();
 
         const bodyObj =
           parsed && typeof parsed === "object" && !Array.isArray(parsed)

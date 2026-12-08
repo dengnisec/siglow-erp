@@ -390,9 +390,10 @@ export function StocktakePage({ client }: StocktakePageProps) {
           setError(translateErr(res.error.message));
           return;
         }
-        setDetail(res.data as StocktakeOrderDetail);
+        const started = res.data as StocktakeOrderDetail;
+        setDetail(started);
         await loadOrders();
-        await fetchPdaClaimQr(res.data.order);
+        await fetchPdaClaimQr(started.order);
         return;
       }
       const res = await api.stocktakeStart!(detail.order.id);

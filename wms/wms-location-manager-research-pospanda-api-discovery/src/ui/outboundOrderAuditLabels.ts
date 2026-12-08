@@ -1,10 +1,11 @@
 import { translateCode } from "../i18n/translateCode.js";
+import type { TFunction } from "../i18n/provider.js";
 import type {
   OutboundOrderCoreEvent,
   OutboundOrderCoreRelation,
 } from "../services/outbound/outboundOrderCoreTypes.js";
 
-type TranslateFn = (key: string, params?: Record<string, string | number>) => string;
+type TranslateFn = TFunction;
 
 function translateOrderStatus(t: TranslateFn, status: string | null | undefined): string {
   if (!status) return "—";

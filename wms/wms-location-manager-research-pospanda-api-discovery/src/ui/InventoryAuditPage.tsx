@@ -904,7 +904,7 @@ export function InventoryAuditPage({
               scanning
                 ? {
                     label: t("inventoryAudit.scan.progress"),
-                    current: scanProgress?.scanned,
+                    current: scanProgress?.scanned ?? 0,
                   }
                 : null
             }

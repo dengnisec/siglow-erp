@@ -170,7 +170,7 @@ describe("WarehouseMapPage", () => {
     await waitFor(() => {
       expect(screen.getByLabelText(/A-01-02-01/)).toBeTruthy();
     });
-    expect(screen.getByText(/总货位 2/)).toBeTruthy();
+    expect(document.querySelector(".map-stats__value")?.textContent).toBe("2");
   });
 
   it("shows empty warehouse state", async () => {
@@ -202,7 +202,7 @@ describe("WarehouseMapPage", () => {
     await user.click(cell);
     await waitFor(() => {
       expect(screen.getByText("905001")).toBeTruthy();
-      expect(screen.getByText(/批次：无批次/)).toBeTruthy();
+      expect(screen.getByText("无批次")).toBeTruthy();
     });
   });
 
@@ -373,7 +373,7 @@ describe("WarehouseMapPage", () => {
     render(<WarehouseMapPage client={client} />, { wrapper: I18nProvider });
     await screen.findByLabelText(/A-01-02-01/);
 
-    const input = screen.getByPlaceholderText(/Reference \/ Barcode/);
+    const input = screen.getByPlaceholderText(/货号.*条码/);
     await user.type(input, "905008");
     await waitFor(() => {
       expect(client.searchProducts).toHaveBeenCalled();

@@ -25,7 +25,7 @@ function requestJson(
   pathName: string,
   body?: unknown,
   headers?: Record<string, string>,
-): Promise<{ status: number; json?: Record<string, unknown> }> {
+): Promise<{ status: number; json?: Record<string, unknown> | undefined }> {
   return new Promise((resolve, reject) => {
     const payload = body == null ? null : Buffer.from(JSON.stringify(body), "utf8");
     const req = http.request(

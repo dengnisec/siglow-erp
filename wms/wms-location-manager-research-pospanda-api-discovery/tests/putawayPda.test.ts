@@ -24,7 +24,7 @@ function request(
   port: number,
   pathName: string,
   headers?: Record<string, string>,
-): Promise<{ status: number; json?: Record<string, unknown>; text: string }> {
+): Promise<{ status: number; json?: Record<string, unknown> | undefined; text: string }> {
   return new Promise((resolve, reject) => {
     const req = http.request(
       {
