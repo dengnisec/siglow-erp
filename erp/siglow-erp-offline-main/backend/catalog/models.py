@@ -178,6 +178,60 @@ class ProductAlias(TimeStampedModel):
         constraints = [models.UniqueConstraint(fields=["alias_type", "value"], name="uq_product_alias_type_value")]
 
 
+class ExternalProductIdentifier(TimeStampedModel):
+    """Explicit, exact identifiers used by external systems; names are never keys."""
+
+    class Kind(models.TextChoices):
+        LEGACY_SKU = "legacy_sku", "旧 SKU"
+        LEGACY_EAN = "legacy_ean", "旧 EAN"
+        SUPPLIER_SKU = "supplier_sku", "供应商货号"
+
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="external_identifiers")
+    kind = models.CharField(max_length=20, choices=Kind.choices)
+    value = models.CharField(max_length=120)
+    supplier = models.ForeignKey(
+        "Supplier", null=True, blank=True, on_delete=models.CASCADE, related_name="product_identifiers"
+    )
+    source_system = models.CharField(max_length=40, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["kind", "value"], condition=models.Q(kind__in=["legacy_sku", "legacy_ean"]),
+                name="uq_external_product_identifier_global",
+            ),
+            models.UniqueConstraint(
+                fields=["supplier", "kind", "value"], condition=models.Q(kind="supplier_sku"),
+                name="uq_external_product_identifier_supplier",
+            ),
+            models.CheckConstraint(
+                condition=(models.Q(kind="supplier_sku", supplier__isnull=False) |
+                           ~models.Q(kind="supplier_sku")),
+                name="ck_supplier_sku_requires_supplier",
+            ),
+            models.CheckConstraint(
+                condition=(~models.Q(kind__in=["legacy_sku", "legacy_ean"]) |
+                           models.Q(supplier__isnull=True)),
+                name="ck_legacy_identifier_without_supplier",
+            ),
+        ]
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+
+        if self.kind == self.Kind.SUPPLIER_SKU and not self.supplier_id:
+            raise ValidationError({"supplier": "供应商货号必须指定正式供应商 ID。"})
+        if self.kind != self.Kind.SUPPLIER_SKU and self.supplier_id:
+            raise ValidationError({"supplier": "旧 SKU/EAN 不应绑定供应商。"})
+        self.value = self.value.strip()
+        if not self.value:
+            raise ValidationError({"value": "标识不能为空。"})
+
+    def save(self, *args, **kwargs):
+        self.full_clean()
+        return super().save(*args, **kwargs)
+
+
 class LabelTemplate(TimeStampedModel):
     name = models.CharField(max_length=120, unique=True)
     columns = models.PositiveSmallIntegerField(default=2)

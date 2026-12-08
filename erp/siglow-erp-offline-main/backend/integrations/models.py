@@ -253,6 +253,68 @@ class WmsOfflineUpload(models.Model):
         ordering = ["-received_at", "source_upload_id"]
 
 
+class PIWorkbenchRecord(TimeStampedModel):
+    """PI workbench records staged against ERP master and document identities."""
+
+    class Entity(models.TextChoices):
+        PRODUCT = "product", "商品主数据快照"
+        DEMAND = "demand", "需求"
+        PI = "pi", "PI"
+        PI_LINE = "pi_line", "PI 明细"
+        SEA_SHIPMENT = "sea_shipment", "海运柜"
+        SEA_LINE = "sea_line", "海运明细"
+
+    source_id = models.CharField(max_length=120)
+    entity = models.CharField(max_length=20, choices=Entity.choices)
+    parent = models.ForeignKey(
+        "self", null=True, blank=True, on_delete=models.PROTECT, related_name="children"
+    )
+    source_payload = models.JSONField(default=dict)
+    payload_hash = models.CharField(max_length=64)
+    product = models.ForeignKey(
+        "catalog.Product", null=True, blank=True, on_delete=models.PROTECT, related_name="pi_workbench_records"
+    )
+    supplier = models.ForeignKey(
+        "catalog.Supplier", null=True, blank=True, on_delete=models.PROTECT, related_name="pi_workbench_records"
+    )
+    purchase_order_line = models.ForeignKey(
+        "purchasing.PurchaseOrderLine", null=True, blank=True, on_delete=models.PROTECT,
+        related_name="pi_workbench_records",
+    )
+    inbound_shipment = models.ForeignKey(
+        "purchasing.InboundShipment", null=True, blank=True, on_delete=models.PROTECT,
+        related_name="pi_workbench_records",
+    )
+    inbound_shipment_line = models.ForeignKey(
+        "purchasing.InboundShipmentLine", null=True, blank=True, on_delete=models.PROTECT,
+        related_name="pi_workbench_records",
+    )
+    matched_pi_lines = models.ManyToManyField(
+        "self", symmetrical=False, blank=True, related_name="matched_sea_lines"
+    )
+    recorded_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["entity", "source_id"], name="uq_pi_workbench_source_entity")
+        ]
+        ordering = ["entity", "source_id"]
+
+
+class PIWorkbenchRecordRevision(models.Model):
+    record = models.ForeignKey(PIWorkbenchRecord, on_delete=models.PROTECT, related_name="revisions")
+    payload_hash = models.CharField(max_length=64)
+    source_payload = models.JSONField(default=dict)
+    recorded_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
+    recorded_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["record", "payload_hash"], name="uq_pi_workbench_revision_hash")
+        ]
+        ordering = ["recorded_at", "id"]
+
+
 class EmailTemplate(TimeStampedModel):
     class Language(models.TextChoices):
         ZH = "zh", "中文"

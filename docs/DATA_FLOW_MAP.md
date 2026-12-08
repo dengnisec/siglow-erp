@@ -1,39 +1,57 @@
-# 数据流图（第一阶段）
+# 数据流图（第一阶段基线 + 第二阶段当前实现）
 
-## 业务关联
-
-| 数据/操作 | 当前正式数据所有者 | 已实现关联 | 状态 |
-|---|---|---|---|
-| 商品/SKU/EAN/旧货号/供应商货号 | ERP `catalog.Product`，WMS `products`，PI Supabase `products` | 无统一 ID 映射 | 未实现 |
-| 采购单/采购明细 | ERP `purchasing.PurchaseOrder/Line` | PI、WMS 没有正式关联 | 未实现 |
-| PI/PI 明细/需求 | PI Supabase | PI 原生五步与原算法 | ERP 同步未实现 |
-| 海运柜/海运明细 | PI Supabase；ERP 有 `InboundShipment/Line` | 尚无稳定来源关联 | 未实现 |
-| 收货/上架/移库 | ERP 与 WMS 各有本地执行模型 | WMS 收件接口未联动 ERP 入库账 | 未实现 |
-| 盘点扫描 | WMS 本地 PDA 会话 | 本地 outbox → ERP `WmsOfflineUpload` 幂等收件 | 已实现“证据收件”，未过账 |
-| 正式库存账 | ERP `StockMovement` /库存计数流程 | WMS 上传未自动写账 | 当前 ERP 库存仍由 ERP 业务流程维护 |
-| 销售/拣货/发货/财务 | ERP 原有销售、库存、履约、财务模型 | WMS 执行事件未统一回传 | 未实现 |
-
-## 当前接口
+## 已实现数据路径
 
 ```text
-PDA 扫码
-  -> WMS 本地 SQLite 业务记录
-  -> wms_cloud_sync_outbox（离线持久化/重试）
-  -> POST /api/v1/integrations/wms/count-uploads/
-  -> ERP WmsOfflineUpload（不可变接收证据）
+第一阶段：
+PDA -> WMS 本地业务记录 -> SQLite outbox（离线保留/自动重试）
+    -> POST /api/v1/integrations/wms/count-uploads/
+    -> ERP WmsOfflineUpload（不可变盘点证据）
+
+第二阶段：
+PI Supabase 数据（商品快照、需求、PI、PI 行、海运柜、海运行）
+    -> PI erpWorkbenchSync 构造器（必须显式提供 ERP IDs、供应商 SKU 的 Supplier ID 和 productCode 类型）
+    -> POST /api/v1/integrations/pi/workbench-sync/
+    -> PISyncPermission（仅超级管理员、ERP Administrators、ERP Purchasing）
+    -> 从来源字段提取标识并校验 ExternalProductIdentifier
+    -> ERP PIWorkbenchRecord + revision（集成台账/审计快照）
+       ├─ product_id -> catalog.Product
+       ├─ supplier_id -> catalog.Supplier
+       ├─ purchase_order_line_id -> purchasing.PurchaseOrderLine
+       ├─ inbound_shipment_id -> purchasing.InboundShipment
+       ├─ inbound_shipment_line_id -> purchasing.InboundShipmentLine
+       └─ matched_pi_lines -> 已同步 PI 明细记录
 ```
 
-WMS 上传 ID 唯一；完全相同的重试返回 duplicate，复用同 ID 但内容变化返回冲突。上传保存条码、数量整数值和小数位数。收件后没有自动调库存，也没有自动合并成 ERP 盘点单。
+商品别名维护：ERP `ExternalProductIdentifier` 以类型、值及（供应商货号所需的）Supplier ID 显式关联 `catalog.Product`，支持旧 SKU、旧 EAN、供应商货号。API `/api/v1/product-identifiers/` 提供管理入口。主商品名称不参与查找。PI 同步由 `erpProductId` 直接取正式 ERP Product ID；错误或缺失时拒绝该批。
 
-## 未实现接口
+PI 同步按 `(entity, source_id)` 幂等更新。相同内容重放不增加源记录；变更保留上一版本快照。服务端从 PI 实际记录字段提取 SKU、supplierProductNo、海运行 artNo/barcode，并精确匹配 `ExternalProductIdentifier` 到 `erpProductId`；声明的标识类型/值必须与源记录吻合。PI `productCode` 可代表产品编号、型号或条码，必须在 PI 构造器中显式分类为 `legacy_sku` 或 `legacy_ean`，不猜测。供应商 SKU 必须匹配 PI 父单据 Supplier ID 和 Product ID；缺失、冲突或歧义均拒绝。
 
-```text
-ERP 商品主数据 -> WMS/PI 稳定 ERP 商品 ID
-ERP 采购单行 <-> PI 明细
-ERP InboundShipment/Line <-> PI 海运柜/海运明细
-WMS 收货/上架/移库/盘点调整 -> ERP StockMovement/InventoryCount
-ERP 销售订单 -> WMS 拣货任务 -> ERP 发货/库存扣账
-PI/采购/海运/收货 -> ERP 财务应付、运费与成本分摊
-```
+采购行关联需商品相同且供应商一致；海运/收货行需商品相同，海运柜与其明细必须引用同一 ERP shipment。若柜头已有明细指向收货单，不能直接把柜头改指另一张收货单；应先处理明细关联。PI 与海运行使用稳定 source ID 关联。接口批次在单个数据库事务中提交，任何一条无效则整批回滚。
 
-关联必须使用稳定 ID。不能以商品名模糊匹配，不允许重复计算运输数量或重复入库。第一阶段当前仅解决盘点扫描的幂等证据传输。
+## 业务链路状态
+
+| 业务对象/连接 | 当前实际情况 | 状态 |
+|---|---|---|
+| ERP 商品 ↔ 旧 SKU/旧 EAN/供应商货号 | 新建精确 ExternalProductIdentifier 关系表与管理 API | 已有数据层；历史映射导入/UI待做 |
+| PI 需求 ↔ ERP Product | 显式 ERP Product ID + 来源 SKU/EAN 外部标识验证 | API/构造器支持；productCode 类型必须显式映射，UI待做 |
+| PI 头 ↔ ERP Supplier | 同步记录要求显式 ERP Supplier ID；只有管理员/采购角色可同步 | API完成，PI UI 映射待做 |
+| PI 明细 ↔ PI 头 | 通过 exact `parentId` -> ERP PI source record | API完成 |
+| PI 明细 ↔ ERP Product/采购行 | 显式 product/PO-line ID，外部 SKU/EAN/供应商 SKU 精确验证，校验同产品/同供应商 | API完成（仅集成台账，不改变采购单） |
+| 海运柜 ↔ ERP inbound shipment | 可显式传 `erpInboundShipmentId` | API完成（仅关系，不创建 ERP shipment） |
+| 海运明细 ↔ ERP inbound line/Product | 显式传 ERP 收货行 ID；与商品及柜头 inbound ID 必须一致 | API完成（仅关系，不创建收货/入账） |
+| 海运行 ↔ PI 明细 | 使用 PI 已确认的 matchedPiLineIds，校验商品 ID | API完成 |
+| ERP采购→正式供应商 PI/PI行 | PI snapshot 未转换成原生审批业务单据 | 未实现 |
+| 海运→收货→ERP正式库存 | PI snapshot/WMS scan 尚未驱动 ERP 正式库存账 | 未实现 |
+| WMS收货/上架/移库/盘点/拣货/出库 | 仅本地 WMS；第一阶段只上传盘点证据 | 未实现统一库存事件过账 |
+| ERP销售→WMS拣货→发货→财务 | 尚无贯通的跨系统交易 ID/事件处理 | 未实现 |
+
+## 本轮边界
+
+- `PISyncPermission` 与 WMS PDA 权限分离；普通 ERP Warehouse 角色不能调用 PI 采购数据同步端点。
+- 数据库并发幂等测试只在 PostgreSQL 上运行；当前 SQLite 测试环境跳过了并发用例，未证明云端 PostgreSQL 并发行为。
+- PI 工作台同步 UI、快照转正式采购/收货单据、真实云端和 WMS 正式库存过账仍未实现。
+
+## 重要边界
+
+ERP 的 `PIWorkbenchRecord` 是带来源 ID、强外键和版本快照的集成台账，不是正式采购、海运或收货凭证。WMS 收件台账也不自动增加 ERP 库存。没有正式业务过账，就不会重复计算海运数量或重复入库；库存仍未跨系统统一，禁止把此阶段标记为闭环完成。

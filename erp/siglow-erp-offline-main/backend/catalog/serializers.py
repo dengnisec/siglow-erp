@@ -1,7 +1,7 @@
 from rest_framework import serializers
 from .models import (
     BusinessContact, Customer, CustomerAddress, CustomerCategory, CustomerMarket, LabelTemplate, PriceList, PriceListItem,
-    Product, ProductAlias, ProductCategory, ProductImageMatchBatch, ProductImageMatchItem, Supplier,
+    ExternalProductIdentifier, Product, ProductAlias, ProductCategory, ProductImageMatchBatch, ProductImageMatchItem, Supplier,
     TaxRate, UnitOfMeasure,
 )
 from .product_images import UnsupportedProductImage, has_registered_product_image, validate_uploaded_product_image
@@ -122,6 +122,37 @@ class ProductAliasSerializer(serializers.ModelSerializer):
     class Meta:
         model = ProductAlias
         fields = "__all__"
+
+
+class ExternalProductIdentifierSerializer(serializers.ModelSerializer):
+    product_sku = serializers.CharField(source="product.sku", read_only=True)
+    supplier_code = serializers.CharField(source="supplier.code", read_only=True, allow_null=True)
+
+    class Meta:
+        model = ExternalProductIdentifier
+        fields = "__all__"
+
+    def validate(self, attrs):
+        kind = attrs.get("kind", getattr(self.instance, "kind", ""))
+        supplier = attrs.get("supplier", getattr(self.instance, "supplier", None))
+        value = str(attrs.get("value", getattr(self.instance, "value", ""))).strip()
+        if not value:
+            raise serializers.ValidationError({"value": "标识不能为空。"})
+        attrs["value"] = value
+        if kind == ExternalProductIdentifier.Kind.SUPPLIER_SKU and supplier is None:
+            raise serializers.ValidationError({"supplier": "供应商货号必须指定正式供应商 ID。"})
+        if kind != ExternalProductIdentifier.Kind.SUPPLIER_SKU and supplier is not None:
+            raise serializers.ValidationError({"supplier": "旧 SKU/EAN 不应绑定供应商。"})
+        duplicates = ExternalProductIdentifier.objects.filter(kind=kind, value=value)
+        if supplier is None:
+            duplicates = duplicates.filter(supplier__isnull=True)
+        else:
+            duplicates = duplicates.filter(supplier=supplier)
+        if self.instance:
+            duplicates = duplicates.exclude(pk=self.instance.pk)
+        if duplicates.exists():
+            raise serializers.ValidationError({"value": "该精确标识已绑定其他商品。"})
+        return attrs
 
 
 class LabelTemplateSerializer(serializers.ModelSerializer):

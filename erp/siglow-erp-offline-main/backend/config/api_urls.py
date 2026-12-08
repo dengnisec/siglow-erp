@@ -5,7 +5,7 @@ from accounts.views import RoleAdminViewSet, UserAdminViewSet
 
 from catalog.views import (
     BusinessContactViewSet, CustomerAddressViewSet, CustomerCategoryViewSet, CustomerMarketViewSet, CustomerViewSet, PriceListItemViewSet, PriceListViewSet,
-    LabelTemplateViewSet, ProductAliasViewSet, ProductCategoryViewSet, ProductImageMatchBatchViewSet,
+    ExternalProductIdentifierViewSet, LabelTemplateViewSet, ProductAliasViewSet, ProductCategoryViewSet, ProductImageMatchBatchViewSet,
     ProductViewSet, SupplierViewSet, TaxRateViewSet, UnitOfMeasureViewSet,
 )
 from core.views import (
@@ -22,6 +22,7 @@ from integrations.views import (
     InboundEmailViewSet, IntegrationJobViewSet, IntegrationReceiptViewSet, MailboxAccountViewSet,
     OutboundEmailViewSet,
     ingest_wms_count_upload,
+    ingest_pi_workbench_records,
 )
 from inventory.views import (
     InventoryCountViewSet, InventoryLocationViewSet, InventoryReportViewSet, InventoryReservationViewSet,
@@ -56,6 +57,7 @@ router.register("admin-users", UserAdminViewSet, basename="user-admin")
 router.register("admin-roles", RoleAdminViewSet, basename="role-admin")
 router.register("products", ProductViewSet, basename="product")
 router.register("product-aliases", ProductAliasViewSet, basename="product-alias")
+router.register("product-identifiers", ExternalProductIdentifierViewSet, basename="product-identifier")
 router.register("label-templates", LabelTemplateViewSet, basename="label-template")
 router.register("product-image-match-batches", ProductImageMatchBatchViewSet, basename="product-image-match-batch")
 router.register("product-categories", ProductCategoryViewSet, basename="product-category")
@@ -163,6 +165,7 @@ router.register("customer-statements", CustomerStatementViewSet, basename="custo
 
 urlpatterns = [
     path("integrations/wms/count-uploads/", ingest_wms_count_upload, name="wms-count-upload-ingest"),
+    path("integrations/pi/workbench-sync/", ingest_pi_workbench_records, name="pi-workbench-sync"),
     path("health/", health),
     path("auth/token/", obtain_auth_token),
     path("auth/me/", CurrentUserView.as_view(), name="current-user"),
