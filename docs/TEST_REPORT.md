@@ -22,7 +22,7 @@
 
 | 测试名称 | 测试命令 | 实际结果 | 通过 | 失败 | 跳过 |
 |---|---|---|---:|---:|---:|
-| ERP 全量套件（含 PR #1 新增测试） | `.\.venv\Scripts\python.exe manage.py test --verbosity 1`（ERP backend） | 通过；SQLite 临时数据库 | 364 | 0 | 1 |
+| ERP 全量套件（含 PR #1 新增测试） | `.\.venv\Scripts\python.exe manage.py test --verbosity 1`（ERP backend） | 通过；SQLite 临时数据库；373 项总计，1 项 PostgreSQL 专用并发测试按条件跳过 | 372 | 0 | 1 |
 | PI/ERP 同步专项（含权限、外部标识、事务、关联审计） | `.\.venv\Scripts\python.exe manage.py test integrations.test_pi_workbench_sync --verbosity 1`（ERP backend） | 通过；并发用例因 SQLite 环境条件跳过 | 21 | 0 | 1 |
 | PI 同步器单元测试 | `node --experimental-strip-types --test tests/erp-workbench-sync.test.ts`（PI 项目） | 修正 fixture 后通过 | 5 | 0 | 0 |
 | PI 工作台构建 | `npm run build`（PI 项目） | TypeScript、Vite 成功；仅构建验证 | — | — | — |
@@ -62,6 +62,47 @@ PI 专项 28 项由跟踪精度 13、价格差异 10、币种 5 组成。阶段�
 
 本阶段没有修改 ERP 前端或 WMS；其构建成功项来自阶段一基线，不代表第二阶段云端部署验证。
 
+## PI / ERP / WMS 融合审计（基准 0935900fe703867fa6416f0b237004c3e5a90399）
+
+测试均在本地隔离测试进程中执行。未连接 Supabase、生产数据库、真实 WMS、邮件、SDI、银行、付款或物流服务。该组测试验证既有模块/接口，不构成业务闭环验收。
+
+| 测试名称 | 实际命令 | 实际结果 | 通过 | 失败 | 跳过 |
+|---|---|---|---:|---:|---:|
+| ERP PI sync + WMS count sync + 商品标识 DB 约束 | `.\.venv\Scripts\python.exe manage.py test integrations.test_pi_workbench_sync integrations.test_wms_offline_sync catalog.test_external_product_identifier_constraints --verbosity 1`（backend 目录） | 通过；SQLite 临时 Django 测试库 | 32 | 0 | 1 |
+| Django system check | `.\.venv\Scripts\python.exe manage.py check` | 通过 | 1 | 0 | 0 |
+| Django migration drift | `.\.venv\Scripts\python.exe manage.py makemigrations --check --dry-run` | No changes detected | 1 | 0 | 0 |
+| PI 同步套件 | `npm run test:sync` | 通过 | 44 | 0 | 0 |
+| PI 跟踪/价格/币种/ERP 构造器专项 | `node ..\..\wms\wms-location-manager-research-pospanda-api-discovery\node_modules\tsx\dist\cli.mjs --test ..\..\pi\pi-workbench-flow-main\tests\tracking-accuracy.test.ts ..\..\pi\pi-workbench-flow-main\tests\pi-price-variance.test.ts ..\..\pi\pi-workbench-flow-main\tests\currency-totals.test.ts ..\..\pi\pi-workbench-flow-main\tests\erp-workbench-sync.test.ts`（从 WMS 项目执行） | 通过；由已安装的 tsx 运行 | 33 | 0 | 0 |
+| PI 前端构建 | `npm run build` | TypeScript + Vite 成功；仅构建验证 | — | — | — |
+| ERP 前端构建 | `npm ci; npm run build` | TypeScript + Vite 成功；npm audit 0 vulnerabilities | — | — | — |
+| WMS Vitest 全量 | `npm test` | 通过，108 个测试文件 | 1007 | 0 | 0 |
+
+### 本地隔离 ERP 环境验收（2026-12-09）
+
+| 验收名称 | 执行方式 | 实际结果 |
+|---|---|---|
+| 隔离数据库创建/迁移 | `scripts/start-local-demo.ps1` → `manage.py migrate`，`config.settings_demo` | 全部已迁移；DB 路径为忽略目录 `.local-test-environment/erp-demo.sqlite3`，未触碰 `backend/db.sqlite3` |
+| 五角色真实登录 | 本地 HTTP `POST /api/v1/auth/token/` + `GET /api/v1/auth/me/`，从本地生成密码文件读凭据 | demo-admin、demo-purchasing、demo-warehouse、demo-sales、demo-finance 五个全部登录成功且角色匹配（5/5） |
+| 管理员网页登录 | 浏览器访问 `http://127.0.0.1:5174` 并登录 | 成功，经营总览可用；页面显示 TEST / NON-PRODUCTION |
+| PI 同步角色权限 | 本地 HTTP：WAREHOUSE 发空批次；PURCHASING 发空批次 | WAREHOUSE 403；PURCHASING 400（已过权限，空列表被 serializer 拒绝） |
+| 外部 ECB 操作隔离 | 本地 HTTP `POST /api/v1/exchange-rates/sync-ecb/` | 409；没有外部 ECB 请求 |
+| IMAP/SMTP 外部操作隔离 | PowerShell here-string 调用 `check_mailbox_connection`、`sync_mailbox`、`send_outbound_email`，管道至 `.venv\Scripts\python.exe -`，`DJANGO_SETTINGS_MODULE=config.settings_demo` | 3 个入口均在网络访问前被离线策略拒绝 |
+| 本地商品页面数据/API | 本地 `/api/v1/products/` 使用管理员 Token | 返回 1 条合成商品 |
+| 本地服务健康与停止/运行 | 启动脚本轮询 `/api/v1/health/` 和 Vite 页面 | health 返回 ok，网页 HTTP 200；端口 8010/5174 仅绑定 127.0.0.1 |
+
+五个密码随机生成，仅存于被忽略的 `erp/siglow-erp-offline-main/.local-test-environment/test-accounts.txt`；未打印到文档或 Git。当前运行的本地 ERP demo 服务保留供用户操作。首轮启动曾因 Windows 控制台 cp1252 打印中文失败，随后修复命令输出并重新启动验证成功。首次检查天气 UI 时确认调用了公网天气 API；demo 启动脚本现设置 `VITE_OFFLINE=1`，再加载 UI 时已不发起天气请求。没有生产业务外部连接器配置；Django 邮件后端为 locmem，IMAP/SMTP 与 ECB 入口经本地实测在外网调用前被阻止，后台 `ERP_OFFLINE_MODE=True`。
+
+**环境边界**：这是本地 ERP 单系统测试环境，不是 PI+ERP+WMS 统一登录环境。浏览器只验证了管理员页面；其余角色通过真实 HTTP 登录。完整 PI→WMS→ERP 库存→销售出库流程没有执行也没有实现。
+
+### 未执行/限制
+
+- 已创建本地隔离 ERP 演示环境，五个 ERP 角色账号均真实创建并以 HTTP token 登录验证（5/5）；管理员还通过浏览器完成登录并打开经营总览。其他四个角色未逐一进行浏览器登录。仍没有统一 PI+ERP+WMS 环境或统一身份；Docker 不存在，PI Supabase Auth/DB 未在隔离环境启动，ERP 与 WMS 独立 SQLite 不构成统一测试库。
+- ERP concurrent sync 测试有 1 项按 PostgreSQL 条件跳过，因为测试 DB 是 SQLite；没有并发数据库验证。
+- WMS 依赖 `npm ci` 安装成功，但 npm 报告 50 个漏洞：27 moderate、20 high、3 critical；本轮未升级。
+- ERP 前端本轮已安装依赖并执行 `npm run build`，TypeScript/Vite 构建通过；浏览器只验证了管理员登录和经营总览，没有逐页验证 ERP 全部页面。PI/WMS 构建不能替代三系统业务闭环验证。
+- 尝试直接通过 Node 原生 strip-types 跑 PI 中依赖扩展名省略的三个旧专项，3 项因模块解析失败；改用 WMS 已安装的 tsx CLI 重跑后专项合计 33/33 通过。PI 的 package scripts 通过 `tsx` 引用未直接解析到本地二进制；没有改 package 文件。
+- 此次运行验证 API/算法/离线模块，不执行 PI→PO→海运→WMS 收货/ERP 库存→销售→WMS 出库的端到端业务流程。
+
 ## 模拟/本地测试
 
 - Django `TestCase` 使用临时测试数据库，DRF `APIClient` 调用本机 API；验证显式 ID 关系、幂等重试、拒绝名称代替商品 ID、商品/PO 行不匹配、海运/收货行不匹配、版本快照和重复请求不写库存。
@@ -77,6 +118,13 @@ PI 专项 28 项由跟踪精度 13、价格差异 10、币种 5 组成。阶段�
 - PI UI 填写映射、真实 Supabase 到 ERP 调用：同步 UI/凭证配置尚未实现。
 - WMS 多设备断网扫码、恢复网络后连真实 ERP；WMS 收货/移库/拣货/出库正式库存过账：未执行/未实现。
 - 采购→PI→海运→收货→库存→销售→拣货→发货→财务全闭环：未实现，未执行。
+
+## 本轮复核摘要
+
+- ERP 全量 Django 测试：372 通过、0 失败、1 跳过（PostgreSQL 并发测试因当前 SQLite 引擎按条件跳过）。
+- PI 自动化测试：`npm run test:sync` 44/44；跟踪、价格、币种和 ERP 构造器专项 33/33；PI 构建通过。
+- WMS Vitest：1007/1007；本轮未修改 WMS 源码。WMS 依赖审计仍报告 50 个漏洞，未升级。
+- ERP 本地隔离演示：5/5 角色 HTTP 登录、管理员浏览器登录、页面/健康检查通过；完整 PI→ERP→WMS 端到端测试为 0 项，未实现该闭环。
 
 ## 真实云端测试
 

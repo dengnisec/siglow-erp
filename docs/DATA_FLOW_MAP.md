@@ -55,3 +55,12 @@ PI 同步按 `(entity, source_id)` 幂等更新。相同内容重放不增加源
 ## 重要边界
 
 ERP 的 `PIWorkbenchRecord` 是带来源 ID、强外键和版本快照的集成台账，不是正式采购、海运或收货凭证。WMS 收件台账也不自动增加 ERP 库存。没有正式业务过账，就不会重复计算海运数量或重复入库；库存仍未跨系统统一，禁止把此阶段标记为闭环完成。
+
+## 2026-12-08 全链路审计确认
+
+- 当前 PI→ERP 端点 `/api/v1/integrations/pi/workbench-sync/` 在 PI `src/services/erpWorkbenchSync.ts` 有构造器/客户端，但页面未调用；数据只落 `PIWorkbenchRecord`/revision。还没有 PI→正式采购单/供应商 PI 的接口。
+- 当前 WMS→ERP 端点 `/api/v1/integrations/wms/count-uploads/` 只写 `WmsOfflineUpload`。WMS outbox 的重试有效，但对象是盘点上传证据，不是收货、上架、移库、拣货或出库过账。
+- WMS `inbound_orders`、`outbound_orders`、`inventory_transactions` 与 ERP `InboundReceipt`、`DeliveryNote`、`StockMovement` 存在于不同数据库，当前没有共同主外键或事务。
+- ERP 本身已有 PO→InboundShipment/Receipt→StockMovement 及 SalesOrder→ERP Picking/DeliveryNote 等模块；这只代表 ERP 内部流程能力，尚未连接 PI/WMS 原生流程。
+- 认证主体仍分别是 Django groups、Supabase Auth/profiles/RLS、WMS `wms_users`。统一登录、共同审计用户和跨系统撤权未实现。
+- 真实代码证据和逐项状态见 `docs/PI_ERP_WMS_INTEGRATION_AUDIT.md`；字段/主外键及错误处理映射见 `docs/PI_ERP_WMS_INTEGRATION_MATRIX.md`；实施门禁见 `docs/PI_ERP_WMS_IMPLEMENTATION_ROADMAP.md`。

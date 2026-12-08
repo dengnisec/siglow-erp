@@ -21,6 +21,7 @@ build-output/
 
 # Test and local artifacts
 test-data/
+.local-test-environment/
 test-install/
 playwright-report/
 test-results/

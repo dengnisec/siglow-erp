@@ -91,4 +91,17 @@
 2. 在 PI 五步工作台中加入 ERP 连接和精确映射 UI，并将 Product/Supplier ID 及 productCode 类型显式保存到 PI 侧。
 3. 将 PI 头/行与 ERP 原生采购 PI、采购行、收货/海运单建立可审批的创建/更新策略。
 4. 先为 WMS 收货/移库/拣货/盘点定义事件账本与 ERP 幂等库存过账规则，再接设备 outbox；所有事件带来源单据 ID。
-5. 在 PostgreSQL 集成环境执行并发幂等测试和跨系统端到端测试后再推进部署。
+5. 在隔离 PostgreSQL 集成环境验证并发幂等；补齐 PI、ERP、WMS 的统一身份/角色映射和可重复端到端测试环境。
+
+## PI + ERP + WMS 融合审计（2026-12-08）
+
+- 审计基准：`delivery/phase2-business-data` 最新远端 `0935900fe703867fa6416f0b237004c3e5a90399`，本轮工作分支 `audit/pi-erp-wms-integration`。三项目 README、数据模型、API/服务、迁移、前端入口、同步实现和测试均已按该版本检查。
+- 新增审计文件：`docs/PI_ERP_WMS_INTEGRATION_AUDIT.md`、`docs/PI_ERP_WMS_INTEGRATION_MATRIX.md`、`docs/PI_ERP_WMS_IMPLEMENTATION_ROADMAP.md`。本轮没有修改 PR #1 业务代码。
+- 主要结论：PI 同步接口/构造器存在，但 PI UI 未调用；ERP 接收 PI 数据为版本化快照，不会生成正式采购凭证；WMS→ERP 只接盘点上传证据，不更新 ERP 正式库存；WMS 收货、上架、移库、销售订单拣货和出库没有 ERP 双向正式事件 API；ERP/PI/WMS 各自身份与数据库尚未统一。
+- 保留了 PI 五步导航、算法、Excel 实现；WMS 仓库功能仅审计未改动。
+- 测试：ERP 全量 372 通过/0 失败/1 SQLite 条件跳过；PI sync 44/44、附加专项 33/33，构建通过；WMS 1007/1007；Django check/migration drift 通过。五角色 HTTP 登录通过，管理员浏览器登录通过；无云端、真实 Supabase 或完整跨系统闭环测试。细节见 `docs/TEST_REPORT.md`。
+- 测试环境：新增并实际运行本地隔离 ERP demo，地址 `http://127.0.0.1:5174`，API `127.0.0.1:8010`；使用独立 `.local-test-environment/erp-demo.sqlite3`，离线网络策略、locmem 邮件和 TEST 横幅。五个 ERP role 账号随机密码已本机创建，5/5 HTTP 登录验证，浏览器管理员登录通过。凭据保存在被 Git 忽略的 `erp/siglow-erp-offline-main/.local-test-environment/test-accounts.txt`，不提交。启动/关闭说明在 `erp/siglow-erp-offline-main/docs/LOCAL_DEMO_GUIDE_ZH.md`。
+- 当前 demo 仅覆盖 ERP 本机，不是统一 PI+ERP+WMS 登录或 E2E；无 Docker，PI Supabase 本地栈未提供。未连接真实 Supabase/云服务。五个 ERP 角色均通过 HTTP 登录，只有管理员账号经过网页登录。WMS npm 安装树报告 50 个漏洞（3 critical），未自动升级。
+- 架构决策建议：ERP PostgreSQL 作为唯一正式业务与库存账；PI/Supabase 作为暂存/迁移中的工作台数据源；WMS SQLite 作为断网 edge cache + durable outbox，不允许成为第二套正式库存。跨系统使用 inbox/outbox、唯一来源事件 ID、payload hash、ERP 正式过账事务和可审核冲突队列。
+- 尚未完成：三系统统一身份/SSO、PI UI 映射和正式转采购、WMS 入库/出库事件同步、由 ERP 独占正式库存账、完整 E2E。五个 ERP 测试角色已真实 HTTP 登录；浏览器只验证管理员账号，PI 与 WMS 身份未接入。
+- 下一轮：建设隔离的本地 Supabase/Auth 或批准的替代测试身份服务，然后按路线图 P1-P4 接续 PI 正式转采购与 WMS 入/出库事件。未有环境所需运行时前，不得用 ERP 单系统登录冒称三系统环境完成。
