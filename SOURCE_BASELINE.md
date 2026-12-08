@@ -1,3 +1,3 @@
-# Original source baseline
+# Original source inputs
 
-This branch is the unmodified source snapshot extracted from the three user-provided ZIP archives. Integration changes are kept on later delivery branches.
+The ERP, WMS and PI projects in this delivery were imported from the original source archives on branch `delivery/source-baseline`. The original archives are retained separately in the delivery backup package. Integration changes are applied in the phase branches and do not replace those archives.

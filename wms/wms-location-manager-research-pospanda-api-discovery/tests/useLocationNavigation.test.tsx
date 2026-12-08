@@ -29,6 +29,7 @@ function buildView(
             level: 1,
             position: 1,
             status: "active",
+            structureKind: "none",
             totalQuantity: 1,
             productCount: 1,
             occupancyStatus: OccupancyStatus.OCCUPIED,

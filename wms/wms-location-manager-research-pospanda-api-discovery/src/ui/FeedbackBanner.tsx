@@ -1,6 +1,6 @@
 interface FeedbackBannerProps {
   type: "error" | "notice" | "warning";
-  message?: string | null;
+  message?: string | null | undefined;
   variant?: "default" | "pda";
   className?: string;
 }

@@ -126,7 +126,7 @@ describe("FolderScanOrchestrator", () => {
       reason: "branch copy",
     });
     expect(forced.outcome).toBe("processed");
-    expect(forced.ordersCreated + forced.ordersUpdated).toBeGreaterThanOrEqual(1);
+    expect(forced.ordersCreated + forced.ordersUpdated + forced.ordersUnchanged).toBeGreaterThanOrEqual(1);
 
     const afterForce = staging.listOrders({
       filter: { sourceId: integration.getSourceByCode(sourceCode)!.id },

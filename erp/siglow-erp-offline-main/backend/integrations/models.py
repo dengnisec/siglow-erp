@@ -236,6 +236,23 @@ class IntegrationReceipt(TimeStampedModel):
         ordering = ["-received_at", "-id"]
 
 
+class WmsOfflineUpload(models.Model):
+    """Immutable receipt for PDA count uploads synced from a warehouse edge PC."""
+
+    source_upload_id = models.CharField(max_length=80, unique=True)
+    warehouse_code = models.CharField(max_length=40, blank=True, db_index=True)
+    session_code = models.CharField(max_length=120)
+    device_id = models.CharField(max_length=128)
+    operator_name = models.CharField(max_length=120, blank=True)
+    uploaded_at = models.DateTimeField()
+    payload = models.JSONField(default=dict)
+    recorded_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
+    received_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-received_at", "source_upload_id"]
+
+
 class EmailTemplate(TimeStampedModel):
     class Language(models.TextChoices):
         ZH = "zh", "中文"

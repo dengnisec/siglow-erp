@@ -5,10 +5,13 @@ from django.db import transaction
 from django.utils import timezone
 from rest_framework import filters, pagination, serializers, status, viewsets
 from rest_framework.decorators import action
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import BasePermission
 from rest_framework.response import Response
 
 from config.offline_policy import OFFLINE_NETWORK_MESSAGE, offline_mode_enabled
 from core.models import AuditEvent
+from accounts.permissions import ADMIN, WAREHOUSE
 from .jobs import prepare_outbound_job
 from .mailbox_connector import (
     MailboxConnectorError, check_mailbox_connection, send_outbound_email, sync_mailbox,
@@ -16,7 +19,7 @@ from .mailbox_connector import (
 from .models import (
     ConnectorConfig, EmailCampaign, EmailSuppression, EmailTemplate, EmailThread, ImportBatch, InboundEmail, IntegrationJob,
     FieldMappingProfile, ImportedTradeDocument, ImportedTradeDocumentLine,
-    IntegrationReceipt, MailboxAccount, OutboundEmail, SourceRecord, SourceSnapshot,
+    IntegrationReceipt, MailboxAccount, OutboundEmail, SourceRecord, SourceSnapshot, WmsOfflineUpload,
 )
 from .serializers import (
     ConnectorConfigSerializer, EmailCampaignSerializer, EmailSuppressionSerializer, EmailTemplateSerializer, EmailThreadSerializer, ImportBatchListSerializer, ImportBatchSerializer,
@@ -39,6 +42,68 @@ from .services import (
     stage_source,
     validate_workbook,
 )
+
+
+class WmsOfflineUploadSerializer(serializers.Serializer):
+    uploadId = serializers.CharField(max_length=80)
+    warehouseCode = serializers.CharField(max_length=40, allow_blank=True)
+    sessionCode = serializers.CharField(max_length=120)
+    deviceId = serializers.CharField(max_length=128)
+    operatorName = serializers.CharField(max_length=120, required=False, allow_blank=True)
+    uploadedAt = serializers.DateTimeField()
+    items = serializers.ListField(child=serializers.DictField(), allow_empty=True, max_length=5000)
+
+    def validate_items(self, items):
+        for index, item in enumerate(items):
+            if not isinstance(item.get("barcode"), str) or not item["barcode"].strip():
+                raise serializers.ValidationError({index: "每条记录都必须包含条码。"})
+            if "quantityMinor" not in item or "decimalScale" not in item:
+                raise serializers.ValidationError({index: "数量必须使用 quantityMinor 和 decimalScale。"})
+            if not isinstance(item["quantityMinor"], int) or item["quantityMinor"] < 0:
+                raise serializers.ValidationError({index: "quantityMinor 必须是非负整数。"})
+            if not isinstance(item["decimalScale"], int) or not 0 <= item["decimalScale"] <= 6:
+                raise serializers.ValidationError({index: "decimalScale 必须在 0 到 6 之间。"})
+        return items
+
+
+class WmsEdgeSyncPermission(BasePermission):
+    def has_permission(self, request, view):
+        user = request.user
+        return bool(
+            user and user.is_authenticated and (
+                user.is_superuser or user.groups.filter(name__in=[ADMIN, WAREHOUSE]).exists()
+            )
+        )
+
+
+@api_view(["POST"])
+@permission_classes([WmsEdgeSyncPermission])
+def ingest_wms_count_upload(request):
+    """Store an idempotent WMS PDA upload as reviewable cloud evidence."""
+    serializer = WmsOfflineUploadSerializer(data=request.data)
+    serializer.is_valid(raise_exception=True)
+    values = serializer.validated_data
+    payload = dict(request.data)
+    upload_id = values["uploadId"]
+    defaults = {
+        "warehouse_code": values["warehouseCode"],
+        "session_code": values["sessionCode"],
+        "device_id": values["deviceId"],
+        "operator_name": values.get("operatorName", ""),
+        "uploaded_at": values["uploadedAt"],
+        "payload": payload,
+        "recorded_by": request.user,
+    }
+    record, created = WmsOfflineUpload.objects.get_or_create(
+        source_upload_id=upload_id,
+        defaults=defaults,
+    )
+    if not created:
+        existing = record
+        if existing.payload != payload:
+            return Response({"detail": "同一上传编号对应了不同内容。"}, status=status.HTTP_409_CONFLICT)
+        return Response({"uploadId": upload_id, "duplicate": True}, status=status.HTTP_200_OK)
+    return Response({"id": record.pk, "uploadId": upload_id, "duplicate": False}, status=status.HTTP_201_CREATED)
 
 
 class EmailCenterPagination(pagination.PageNumberPagination):

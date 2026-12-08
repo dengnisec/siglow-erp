@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://siglow.example/schemas/wms-count-upload-v1.json",
+  "title": "SIGLOW WMS offline count upload",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["uploadId", "warehouseCode", "sessionCode", "deviceId", "uploadedAt", "items"],
+  "properties": {
+    "uploadId": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "warehouseCode": { "type": "string", "maxLength": 40 },
+    "sessionCode": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "deviceId": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "operatorName": { "type": "string", "maxLength": 120 },
+    "uploadedAt": { "type": "string", "format": "date-time" },
+    "items": {
+      "type": "array",
+      "maxItems": 5000,
+      "items": {
+        "type": "object",
+        "required": ["barcode", "quantityMinor", "decimalScale"],
+        "properties": {
+          "barcode": { "type": "string", "minLength": 1 },
+          "quantityMinor": { "type": "integer", "minimum": 0 },
+          "decimalScale": { "type": "integer", "minimum": 0, "maximum": 6 },
+          "matchStatus": { "type": "string" },
+          "productReference": { "type": "string" },
+          "productName": { "type": "string" }
+        }
+      }
+    }
+  }
+}

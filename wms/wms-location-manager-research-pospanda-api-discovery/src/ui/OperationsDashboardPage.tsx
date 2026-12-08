@@ -30,7 +30,7 @@ export function OperationsDashboardPage() {
   const { actor, operatorId, permissionRole } = useOperatorIdentity();
   const api = useMemo(() => getWarehouseMapClient(), []);
   const [tab, setTab] = useState<Tab>("overview");
-  const [role, setRole] = useState(permissionRole);
+  const [role, setRole] = useState<"operator" | "supervisor">(permissionRole);
   const effectiveRole = isSuperuser ? role : permissionRole;
   const [error, setError] = useState("");
   const [warehouseId, setWarehouseId] = useState<number | null>(null);
@@ -127,12 +127,13 @@ export function OperationsDashboardPage() {
   }, [tab, loadAlerts, api, warehouseId, effectiveRole]);
 
   const runPreview = async () => {
-    if (!warehouseId || !api.operationsRunPreview) return;
+    const previewRun = api.operationsRunPreview;
+    if (!warehouseId || !previewRun) return;
     setBusy(true);
     setError("");
     try {
       await runWithProgress(t("operations.runPreview"), async () => {
-      const res = await api.operationsRunPreview({
+      const res = await previewRun({
         warehouseId,
         role: effectiveRole,
         createdBy: actor.trim() || operatorId,
@@ -150,12 +151,13 @@ export function OperationsDashboardPage() {
   };
 
   const runCommit = async () => {
-    if (!warehouseId || !api.operationsRunCommit) return;
+    const commitRun = api.operationsRunCommit;
+    if (!warehouseId || !commitRun) return;
     setBusy(true);
     setError("");
     try {
       await runWithProgress(t("operations.runCommit"), async () => {
-      const res = await api.operationsRunCommit({
+      const res = await commitRun({
         warehouseId,
         role: effectiveRole,
         createdBy: actor.trim() || operatorId,
@@ -339,7 +341,7 @@ export function OperationsDashboardPage() {
         </label>
         <label>
           {t("operations.role")}
-          <select value={role} disabled={!isSuperuser} onChange={(e) => setRole(e.target.value)}>
+          <select value={role} disabled={!isSuperuser} onChange={(e) => setRole(e.target.value === "operator" ? "operator" : "supervisor")}>
             <option value="supervisor">{t("operations.roles.supervisor")}</option>
             <option value="operator">{t("operations.roles.operator")}</option>
           </select>

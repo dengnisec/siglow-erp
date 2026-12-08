@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { translateCode } from "../i18n/translateCode.js";
 import { useTranslation } from "../i18n/useTranslation.js";
+import type { TFunction } from "../i18n/provider.js";
 import { DetailDialog } from "./DetailDialog.js";
 import { OperationProgressBar, useOperationProgress } from "./OperationProgressBar.js";
 import { ReadableRecordPanel } from "./ReadableRecordPanel.js";
@@ -16,7 +17,7 @@ interface ReplenishmentPageProps {
 }
 
 function formatReplenishmentMetric(
-  t: (key: string, params?: Record<string, string | number>) => string,
+  t: TFunction,
   key: string,
   value: unknown,
 ): string {
@@ -34,7 +35,7 @@ function formatReplenishmentMetric(
 }
 
 function metricLabel(
-  t: (key: string, params?: Record<string, string | number>) => string,
+  t: TFunction,
   key: string,
 ): string {
   return translateCode(t, "replenishment.metricsLabels", key) || key;

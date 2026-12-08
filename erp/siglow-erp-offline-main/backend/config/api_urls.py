@@ -21,6 +21,7 @@ from integrations.views import (
     FieldMappingProfileViewSet, ImportedTradeDocumentViewSet, ImportBatchViewSet,
     InboundEmailViewSet, IntegrationJobViewSet, IntegrationReceiptViewSet, MailboxAccountViewSet,
     OutboundEmailViewSet,
+    ingest_wms_count_upload,
 )
 from inventory.views import (
     InventoryCountViewSet, InventoryLocationViewSet, InventoryReportViewSet, InventoryReservationViewSet,
@@ -161,6 +162,7 @@ router.register("commission-policies", CommissionPolicyViewSet, basename="commis
 router.register("customer-statements", CustomerStatementViewSet, basename="customer-statement")
 
 urlpatterns = [
+    path("integrations/wms/count-uploads/", ingest_wms_count_upload, name="wms-count-upload-ingest"),
     path("health/", health),
     path("auth/token/", obtain_auth_token),
     path("auth/me/", CurrentUserView.as_view(), name="current-user"),

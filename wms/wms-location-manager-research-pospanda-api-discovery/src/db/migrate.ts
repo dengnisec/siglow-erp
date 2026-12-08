@@ -46,6 +46,7 @@ import { migrations as stage44Migrations } from "./migrations/044_putaway_pda_as
 import { migrations as stage45Migrations } from "./migrations/045_user_auth.js";
 import { migrations as stage46Migrations } from "./migrations/046_location_structure_kind.js";
 import { migrations as stage47Migrations } from "./migrations/047_structure_kind_not_storable.js";
+import { migrations as stage48Migrations } from "./migrations/048_erp_cloud_sync_outbox.js";
 
 /** Ordered migration list. Stage 1/2 files are never edited; new stages append here. */
 export const ALL_MIGRATIONS = [
@@ -96,6 +97,7 @@ export const ALL_MIGRATIONS = [
   ...stage45Migrations,
   ...stage46Migrations,
   ...stage47Migrations,
+  ...stage48Migrations,
 ];
 
 /** @deprecated use ALL_MIGRATIONS */

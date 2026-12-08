@@ -180,7 +180,7 @@ export class PutawayPdaService {
     }>;
     return this.publish({
       warehouseId,
-      actor,
+      ...(actor !== undefined ? { actor } : {}),
       items: rows.map((r) => ({
         taskId: r.task_id,
         locationId: r.location_id,

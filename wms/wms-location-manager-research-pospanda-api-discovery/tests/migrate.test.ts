@@ -50,6 +50,11 @@ const ALL_MIGRATIONS = [
   "041_warehouse_operations_dashboard",
   "042_operations_alert_dedupe_index",
   "043_warehouse_reports_core",
+  "044_putaway_pda_assignments",
+  "045_user_auth",
+  "046_location_structure_kind",
+  "047_structure_kind_not_storable",
+  "048_erp_cloud_sync_outbox",
 ];
 
 describe("migrate", () => {
@@ -65,7 +70,7 @@ describe("migrate", () => {
     migrated.close();
   });
 
-  it("applies Stage 1–16 migrations from empty database", () => {
+  it("applies all ordered migrations from an empty database", () => {
     const applied = migrate(db);
     expect(applied).toEqual(ALL_MIGRATIONS);
     expect(listAppliedMigrations(db)).toEqual(ALL_MIGRATIONS);
@@ -197,6 +202,7 @@ describe("migrate", () => {
       "max_width_mm",
       "max_height_mm",
       "capacity_mode",
+      "structure_kind",
     ]);
   });
 
@@ -337,6 +343,11 @@ describe("migrate", () => {
       "041_warehouse_operations_dashboard",
       "042_operations_alert_dedupe_index",
       "043_warehouse_reports_core",
+      "044_putaway_pda_assignments",
+      "045_user_auth",
+      "046_location_structure_kind",
+      "047_structure_kind_not_storable",
+      "048_erp_cloud_sync_outbox",
     ]);
     expect(listAppliedMigrations(db)).toEqual(ALL_MIGRATIONS);
   });

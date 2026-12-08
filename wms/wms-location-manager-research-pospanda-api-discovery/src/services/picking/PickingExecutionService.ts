@@ -521,7 +521,7 @@ export class PickingExecutionService {
             .get(Number(stop.id), productId) as { ok: number } | undefined;
           if (!onStop) errorCode = "LOCATION_NOT_CONFIRMED";
           else this.confirmLocationAtStop(Number(stop.id), occurredAt);
-        } else if (errorCode == null) {
+        } else {
           errorCode = "LOCATION_NOT_CONFIRMED";
         }
       }
