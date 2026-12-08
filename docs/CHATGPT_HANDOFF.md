@@ -44,13 +44,14 @@
 
 ## Git 交付状态
 
-- 阶段分支：`delivery/phase1-integration`。
-- 源 ZIP 未提供 `.git` 元数据；GitHub 搜索到 `carolatote475-debug/siglow-erp-offline`，当前连接账号只有 pull 权限，不能推送或创建 Draft PR。
-- 本轮先创建本地分支与提交；待连接可写仓库后推送并开 Draft PR。不合并、不发布。
+- 原始 ZIP 不含 `.git` 元数据；三份源码已作为 `delivery/source-baseline` 的来源基线导入。
+- 用户指定仓库：`https://github.com/dengnisec/siglow-erp`。阶段分支 `delivery/phase1-integration` 已推送。
+- 阶段一 Draft PR #2：`https://github.com/dengnisec/siglow-erp/pull/2`，目标为来源基线分支；保持 Draft，未合并。
+- 阶段二另有独立分支和 Draft PR #1，见后续阶段交接文档。`main/master` 均未修改。
 
 ## 下一轮建议
 
-1. 连接具有写权限的目标 GitHub 仓库。
+1. 等待用户审查并验收阶段一 Draft PR；未经验收不得合并或发布。
 2. 用 ERP Product ID 建立精确商品标识映射，拒绝名称匹配。
 3. 将 PI 的五类业务数据以稳定来源 ID 同步到 ERP，并联结正式采购/海运/收货单行。
 4. 规划 WMS 库存事件 outbox 与 ERP 唯一库存账的幂等过账边界。
